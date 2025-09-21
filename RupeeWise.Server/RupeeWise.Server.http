@@ -1,0 +1,6 @@
+@RupeeWise.Server_HostAddress = http://localhost:5029
+
+GET {{RupeeWise.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,12 @@
+﻿using Microsoft.EntityFrameworkCore;
+using RupeeWise.Server.DAO;
+
+namespace RupeeWise.Server
+{
+    public class RupeeWiseDbContext : DbContext
+    {
+        public RupeeWiseDbContext(DbContextOptions<RupeeWiseDbContext> options) : base(options) { }
+
+        public DbSet<CardMaster> CardMasters { get; set; }
+    }
+}
