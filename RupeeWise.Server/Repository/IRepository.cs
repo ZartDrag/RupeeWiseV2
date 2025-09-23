@@ -4,6 +4,13 @@ namespace RupeeWise.Server.Repository
 {
     public interface IRepository
     {
-        Task InsertCardInfo(CardMaster cardInfo);
+        Task InsertCardInfoAsync(CardMaster cardInfo);
+        
+        Task SaveAsync();
+
+        IQueryable<CardMaster> GetCardMasterQueryable();
+
+        IQueryable<CardMaster> GetTrackedCardMasterQueryable();
+
     }
 }

@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
+using System.Net;
 
 namespace RupeeWise.Server.Utils
 {
@@ -12,7 +14,7 @@ namespace RupeeWise.Server.Utils
 
             if (fields.Any())
             {
-                throw new InvalidOperationException($"The following required fields are null: {string.Join(", ", fields)}");
+                throw new RupeeWiseException(HttpStatusCode.BadRequest, $"The following required fields are null: {string.Join(", ", fields)}");
             }
         }
 
@@ -27,9 +29,13 @@ namespace RupeeWise.Server.Utils
             {
                 return controller.StatusCode((int)ex.StatusCode, ex.Message);
             }
+            catch (SqliteException ex)
+            {
+                return controller.StatusCode(500, "An error occured while interacting with the DB. Check logs for details");
+            }
             catch (Exception ex)
             {
-                return controller.StatusCode(500, $"Unhandled Exception: {ex.Message}");
+                 return controller.StatusCode(500, $"Unhandled Exception: {ex.Message}\n{ex.InnerException}");
             }
         }
     }

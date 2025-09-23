@@ -1,9 +1,9 @@
-﻿using RupeeWise.Server.DAO;
+﻿using RupeeWise.Server.DTO;
 
 namespace RupeeWise.Server.Interfaces
 {
     public interface ICardCommands
     {
-        Task AddCardInfo(CardMaster cardInfo);
+        Task AddCardInfo(CardInfo cardInfo);
     }
 }
