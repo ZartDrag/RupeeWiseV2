@@ -4,6 +4,10 @@ namespace RupeeWise.Server.Interfaces
 {
     public interface ICardCommands
     {
-        Task AddCardInfo(CardInfo cardInfo);
+        Task<int> AddUpdateCardInfoAsync(CardInfo cardInfo);
+
+        Task<Dictionary<string, double>> GetAllCardLimitsAsync();
+
+        Task<List<CardInfo>> GetAllCardInfoAsync();
     }
 }

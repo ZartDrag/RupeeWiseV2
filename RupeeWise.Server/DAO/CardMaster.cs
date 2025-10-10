@@ -8,6 +8,7 @@ namespace RupeeWise.Server.DAO
 
         public CardMaster(CardInfo cardInfo)
         {
+            Id = cardInfo.Id;
             Name = cardInfo.Name!;
             Limit = (double)cardInfo.Limit!;
         }
@@ -17,5 +18,15 @@ namespace RupeeWise.Server.DAO
         public string Name { get; set; } = string.Empty;
 
         public double Limit { get; set; }
+
+        public CardInfo GetAsCardInfo()
+        {
+            return new CardInfo
+            {
+                Id = Id,
+                Name = Name,
+                Limit = Limit
+            };
+        }
     }
 }

@@ -23,7 +23,6 @@ namespace RupeeWise.Server.Repository
         public async Task InsertCardInfoAsync(CardMaster cardInfo)
         {
             await _dbContext.CardMasters.AddAsync(cardInfo);
-            await _dbContext.SaveChangesAsync();
         }
     }
 }

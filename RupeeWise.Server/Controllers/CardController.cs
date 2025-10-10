@@ -10,13 +10,28 @@ namespace RupeeWise.Server.Controllers
     public class CardController(ICardCommands cardCommands) : Controller
     {
         [HttpPost]
-        public async Task<IActionResult> AddCardInfo(CardInfo cardDetails)
+        [Route("AddUpdateCardInfo")]
+        public async Task<IActionResult> AddCardUpdateInfo(CardInfo cardDetails)
         {
             return await this.ExceptionWrapper(async () =>
             {
-                await cardCommands.AddCardInfo(cardDetails);
+                await cardCommands.AddUpdateCardInfoAsync(cardDetails);
                 return "Details Added Successfully";
             });
+        }
+
+        [HttpGet]
+        [Route("GetAllCardLimits")]
+        public async Task<IActionResult> GetAllCardLimits()
+        {
+            return await this.ExceptionWrapper(cardCommands.GetAllCardLimitsAsync);
+        }
+
+        [HttpGet]
+        [Route("GetAllCardInfo")]
+        public async Task<IActionResult> GetAllCardsInfo()
+        {
+            return await this.ExceptionWrapper(cardCommands.GetAllCardInfoAsync);
         }
     }
 }
