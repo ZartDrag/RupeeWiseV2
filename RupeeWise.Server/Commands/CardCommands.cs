@@ -19,17 +19,6 @@ namespace RupeeWise.Server.Commands
             return await AddCardInfoAsync(cardInfo);
         }
 
-        public async Task<Dictionary<string, double>> GetAllCardLimitsAsync()
-        {
-            Dictionary<string, double> cardLimits = await repository.GetCardMasterQueryable().ToDictionaryAsync(c => c.Name, c => c.Limit);
-            return cardLimits;
-        }
-
-        public async Task<List<CardInfo>> GetAllCardInfoAsync()
-        {
-            return await repository.GetCardMasterQueryable().Select(c => c.GetAsCardInfo()).ToListAsync();
-        }
-
         private async Task UpdateCardInfoAsync(CardInfo cardInfo)
         {
             CardMaster? card = await repository.GetTrackedCardMasterQueryable().Where(c => c.Id == cardInfo.Id).FirstOrDefaultAsync();

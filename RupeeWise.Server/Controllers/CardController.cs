@@ -7,7 +7,7 @@ namespace RupeeWise.Server.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    public class CardController(ICardCommands cardCommands) : Controller
+    public class CardController(ICardCommands cardCommands, ICardQueries cardQueries) : Controller
     {
         [HttpPost]
         [Route("AddUpdateCardInfo")]
@@ -24,14 +24,14 @@ namespace RupeeWise.Server.Controllers
         [Route("GetAllCardLimits")]
         public async Task<IActionResult> GetAllCardLimits()
         {
-            return await this.ExceptionWrapper(cardCommands.GetAllCardLimitsAsync);
+            return await this.ExceptionWrapper(cardQueries.GetAllCardLimitsAsync);
         }
 
         [HttpGet]
         [Route("GetAllCardInfo")]
         public async Task<IActionResult> GetAllCardsInfo()
         {
-            return await this.ExceptionWrapper(cardCommands.GetAllCardInfoAsync);
+            return await this.ExceptionWrapper(cardQueries.GetAllCardInfoAsync);
         }
     }
 }

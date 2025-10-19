@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using RupeeWise.Server;
 using RupeeWise.Server.Commands;
 using RupeeWise.Server.Interfaces;
+using RupeeWise.Server.Queries;
 using RupeeWise.Server.Repository;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +17,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<ICardCommands, CardCommands>();
+builder.Services.AddScoped<ICardQueries, CardQueries>();
 builder.Services.AddScoped<IRepository, Repository>();
 
 var app = builder.Build();
