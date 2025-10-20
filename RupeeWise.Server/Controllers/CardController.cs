@@ -28,10 +28,17 @@ namespace RupeeWise.Server.Controllers
         }
 
         [HttpGet]
-        [Route("GetAllCardInfo")]
+        [Route("GetAllCardsInfo")]
         public async Task<IActionResult> GetAllCardsInfo()
         {
             return await this.ExceptionWrapper(cardQueries.GetAllCardInfoAsync);
+        }
+
+        [HttpDelete]
+        [Route("DeleteCardInfo")]
+        public async Task<IActionResult> DeleteCardInfo([FromQuery] int cardId)
+        {
+            return await this.ExceptionWrapper(async () => await cardCommands.DeleteCardInfoAsync(cardId));
         }
     }
 }

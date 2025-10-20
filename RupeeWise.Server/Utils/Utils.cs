@@ -38,5 +38,26 @@ namespace RupeeWise.Server.Utils
                  return controller.StatusCode(500, $"Unhandled Exception: {ex.Message}\n{ex.InnerException}");
             }
         }
+
+        public static async Task<IActionResult> ExceptionWrapper(this Controller controller, Func<Task> operation)
+        {
+            try
+            {
+                await operation();
+                return controller.Ok();
+            }
+            catch (RupeeWiseException ex)
+            {
+                return controller.StatusCode((int)ex.StatusCode, ex.Message);
+            }
+            catch (SqliteException ex)
+            {
+                return controller.StatusCode(500, "An error occured while interacting with the DB. Check logs for details");
+            }
+            catch (Exception ex)
+            {
+                return controller.StatusCode(500, $"Unhandled Exception: {ex.Message}\n{ex.InnerException}");
+            }
+        }
     }
 }

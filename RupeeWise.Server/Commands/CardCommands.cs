@@ -19,6 +19,11 @@ namespace RupeeWise.Server.Commands
             return await AddCardInfoAsync(cardInfo);
         }
 
+        public async Task DeleteCardInfoAsync(int cardId)
+        {
+            await repository.DeleteCardAsync(cardId);
+        }
+
         private async Task UpdateCardInfoAsync(CardInfo cardInfo)
         {
             CardMaster? card = await repository.GetTrackedCardMasterQueryable().Where(c => c.Id == cardInfo.Id).FirstOrDefaultAsync();

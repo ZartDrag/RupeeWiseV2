@@ -12,5 +12,7 @@ namespace RupeeWise.Server.Repository
 
         IQueryable<CardMaster> GetTrackedCardMasterQueryable();
 
+        Task DeleteCardAsync(int cardId);
+
     }
 }
