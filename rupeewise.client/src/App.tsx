@@ -47,9 +47,9 @@ function App() {
     );
 
     async function populateWeatherData() {
-        const response = await fetch('weatherforecast');
-        const data = await response.json();
-        setForecasts(data);
+        //const response = await fetch('weatherforecast');
+        //const data = await response.json();
+        setForecasts({} as Forecast[]);
     }
 }
 

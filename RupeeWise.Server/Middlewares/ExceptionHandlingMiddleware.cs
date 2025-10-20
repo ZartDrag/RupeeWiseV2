@@ -1,6 +1,5 @@
 ﻿using System.Net;
-using Microsoft.Data.Sqlite;
-using Microsoft.AspNetCore.Http;
+using Npgsql;
 using System.Text.Json;
 
 namespace RupeeWise.Server.Middlewares
@@ -26,7 +25,7 @@ namespace RupeeWise.Server.Middlewares
             {
                 await HandleExceptionAsync(context, ex.StatusCode, ex.Message);
             }
-            catch (SqliteException ex)
+            catch (PostgresException ex)
             {
                 _logger.LogError(ex, "Database error occurred");
                 await HandleExceptionAsync(context, HttpStatusCode.InternalServerError,

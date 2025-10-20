@@ -1,41 +1,50 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using RupeeWise.Server.DTO;
 using RupeeWise.Server.Interfaces;
-using RupeeWise.Server.Utils;
 
 namespace RupeeWise.Server.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    public class CardController(ICardCommands cardCommands, ICardQueries cardQueries) : Controller
+    public class CardController(ICardCommands cardCommands, ICardQueries cardQueries, ILogger<CardController> logger) : Controller
     {
         [HttpPost]
         [Route("AddUpdateCardInfo")]
         public async Task<IActionResult> AddCardUpdateInfo(CardInfo cardDetails)
         {            
-            await cardCommands.AddUpdateCardInfoAsync(cardDetails);
-            return Ok();
+            logger.LogInformation("AddCardUpdateInfo called with CardInfo {@CardInfo}", cardDetails);
+            int id = await cardCommands.AddUpdateCardInfoAsync(cardDetails);
+            logger.LogInformation("AddCardUpdateInfo completed. CardId: {CardId}", id);
+            return Ok(id);
         }
 
         [HttpGet]
         [Route("GetAllCardLimits")]
         public async Task<IActionResult> GetAllCardLimits()
         {
-            return Ok(await cardQueries.GetAllCardLimitsAsync());
+            logger.LogInformation("GetAllCardLimits called");
+            Dictionary<string, double> limits = await cardQueries.GetAllCardLimitsAsync();
+            logger.LogInformation("GetAllCardLimits returning {Count} entries", limits?.Count ?? 0);
+            return Ok(limits);
         }
 
         [HttpGet]
         [Route("GetAllCardsInfo")]
         public async Task<IActionResult> GetAllCardsInfo()
         {
-            return Ok(await cardQueries.GetAllCardInfoAsync());
+            logger.LogInformation("GetAllCardsInfo called");
+            List<CardInfo> cards = await cardQueries.GetAllCardInfoAsync();
+            logger.LogInformation("GetAllCardsInfo returning {Count} entries", cards?.Count ?? 0);
+            return Ok(cards);
         }
 
         [HttpDelete]
         [Route("DeleteCardInfo")]
         public async Task<IActionResult> DeleteCardInfo([FromQuery] int cardId)
         {
+            logger.LogInformation("DeleteCardInfo called for CardId {CardId}", cardId);
             await cardCommands.DeleteCardInfoAsync(cardId);
+            logger.LogInformation("DeleteCardInfo completed for CardId {CardId}", cardId);
             return Ok();
         }
     }
