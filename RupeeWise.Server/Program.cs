@@ -2,8 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using RupeeWise.Server;
 using RupeeWise.Server.Commands;
 using RupeeWise.Server.Interfaces;
+using RupeeWise.Server.Middlewares;
 using RupeeWise.Server.Queries;
 using RupeeWise.Server.Repository;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,11 +18,19 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(builder.Configuration)
+    .Enrich.FromLogContext()
+    .CreateLogger();
+builder.Host.UseSerilog();
+
 builder.Services.AddScoped<ICardCommands, CardCommands>();
 builder.Services.AddScoped<ICardQueries, CardQueries>();
 builder.Services.AddScoped<IRepository, Repository>();
 
 var app = builder.Build();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();

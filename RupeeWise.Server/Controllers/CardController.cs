@@ -12,33 +12,31 @@ namespace RupeeWise.Server.Controllers
         [HttpPost]
         [Route("AddUpdateCardInfo")]
         public async Task<IActionResult> AddCardUpdateInfo(CardInfo cardDetails)
-        {
-            return await this.ExceptionWrapper(async () =>
-            {
-                await cardCommands.AddUpdateCardInfoAsync(cardDetails);
-                return "Details Added Successfully";
-            });
+        {            
+            await cardCommands.AddUpdateCardInfoAsync(cardDetails);
+            return Ok();
         }
 
         [HttpGet]
         [Route("GetAllCardLimits")]
         public async Task<IActionResult> GetAllCardLimits()
         {
-            return await this.ExceptionWrapper(cardQueries.GetAllCardLimitsAsync);
+            return Ok(await cardQueries.GetAllCardLimitsAsync());
         }
 
         [HttpGet]
         [Route("GetAllCardsInfo")]
         public async Task<IActionResult> GetAllCardsInfo()
         {
-            return await this.ExceptionWrapper(cardQueries.GetAllCardInfoAsync);
+            return Ok(await cardQueries.GetAllCardInfoAsync());
         }
 
         [HttpDelete]
         [Route("DeleteCardInfo")]
         public async Task<IActionResult> DeleteCardInfo([FromQuery] int cardId)
         {
-            return await this.ExceptionWrapper(async () => await cardCommands.DeleteCardInfoAsync(cardId));
+            await cardCommands.DeleteCardInfoAsync(cardId);
+            return Ok();
         }
     }
 }
