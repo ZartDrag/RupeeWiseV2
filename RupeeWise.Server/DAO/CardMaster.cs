@@ -1,4 +1,5 @@
 ﻿using RupeeWise.Server.DTO;
+using System.ComponentModel.DataAnnotations;
 
 namespace RupeeWise.Server.DAO
 {
@@ -8,12 +9,13 @@ namespace RupeeWise.Server.DAO
 
         public CardMaster(CardInfo cardInfo)
         {
-            Id = cardInfo.Id;
+            CardNumber = cardInfo.CardNumber!;
             Name = cardInfo.Name!;
             Limit = (double)cardInfo.Limit!;
         }
 
-        public int Id { get; set; }
+        [Key]
+        public string CardNumber { get; set; } = string.Empty;
 
         public string Name { get; set; } = string.Empty;
 
@@ -23,7 +25,7 @@ namespace RupeeWise.Server.DAO
         {
             return new CardInfo
             {
-                Id = Id,
+                CardNumber = CardNumber,
                 Name = Name,
                 Limit = Limit
             };

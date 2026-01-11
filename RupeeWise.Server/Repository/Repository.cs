@@ -20,9 +20,9 @@ namespace RupeeWise.Server.Repository
             return _dbContext.CardMasters;
         }
 
-        public async Task DeleteCardAsync(int cardId)
+        public async Task DeleteCardAsync(string cardNumber)
         {
-            await _dbContext.CardMasters.Where(c => c.Id == cardId).ExecuteDeleteAsync();
+            await _dbContext.CardMasters.Where(c => c.CardNumber == cardNumber).ExecuteDeleteAsync();
         }
 
         public async Task InsertCardInfoAsync(CardMaster cardInfo)

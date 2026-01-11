@@ -8,47 +8,35 @@ namespace RupeeWise.Server.Commands
 {
     public class CardCommands(IRepository repository, ILogger<CardCommands> logger) : ICardCommands
     {
-        public async Task<int> AddUpdateCardInfoAsync(CardInfo cardInfo)
+        public async Task AddUpdateCardInfoAsync(CardInfo cardInfo)
         {
             logger.LogDebug("AddUpdateCardInfoAsync called with {@CardInfo}", cardInfo);
 
-            if (cardInfo.Id > 0)
-            {
-                await UpdateCardInfoAsync(cardInfo);
-                logger.LogDebug("UpdateCardInfoAsync completed for CardId {CardId}", cardInfo.Id);
-                return cardInfo.Id;
-            }
-
-            int newId = await AddCardInfoAsync(cardInfo);
-            logger.LogDebug("AddCardInfoAsync completed. New CardId: {CardId}", newId);
-            return newId;
-        }
-
-        public async Task DeleteCardInfoAsync(int cardId)
-        {
-            logger.LogDebug("DeleteCardInfoAsync called for CardId {CardId}", cardId);
-            await repository.DeleteCardAsync(cardId);
-            logger.LogDebug("DeleteCardInfoAsync completed for CardId {CardId}", cardId);
-        }
-
-        private async Task UpdateCardInfoAsync(CardInfo cardInfo)
-        {
-            logger.LogDebug("UpdateCardInfoAsync called for CardId {CardId}", cardInfo.Id);
-            CardMaster? card = await repository.GetTrackedCardMasterQueryable().Where(c => c.Id == cardInfo.Id).FirstOrDefaultAsync();
-
+            CardMaster? card = await repository.GetTrackedCardMasterQueryable().Where(c => c.CardNumber == cardInfo.CardNumber).FirstOrDefaultAsync();
             if (card == null)
             {
-                logger.LogWarning("UpdateCardInfoAsync: Card with Id {CardId} not found", cardInfo.Id);
-                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, "Card with the given Id does not exists");
+                await AddCardInfoAsync(cardInfo);
+                logger.LogDebug("AddCardInfoAsync completed. New CardNumber: {CardNumber}", cardInfo.CardNumber);
+            }
+            else
+            {
+                card.Name = cardInfo.Name ?? string.Empty;
+                card.Limit = cardInfo.Limit ?? 0;
+                await repository.SaveAsync();
+                logger.LogDebug("AddUpdateCardInfoAsync saved changes for CardId {CardId}", cardInfo.CardNumber);
             }
 
-            card.Name = cardInfo.Name ?? string.Empty;
-            card.Limit = cardInfo.Limit ?? 0;
-            await repository.SaveAsync();
-            logger.LogDebug("UpdateCardInfoAsync saved changes for CardId {CardId}", cardInfo.Id);
         }
 
-        private async Task<int> AddCardInfoAsync(CardInfo cardInfo)
+        public async Task DeleteCardInfoAsync(string cardNumber)
+        {
+            logger.LogDebug("DeleteCardInfoAsync called for CardNumber {CardNumber}", cardNumber);
+            await repository.DeleteCardAsync(cardNumber);
+            logger.LogDebug("DeleteCardInfoAsync completed for CardNumber {CardNumber}", cardNumber);
+        }
+
+
+        private async Task AddCardInfoAsync(CardInfo cardInfo)
         {
             logger.LogDebug("AddCardInfoAsync called with Name {Name}", cardInfo.Name);
 
@@ -61,8 +49,7 @@ namespace RupeeWise.Server.Commands
             CardMaster newCard = new CardMaster(cardInfo);
             await repository.InsertCardInfoAsync(newCard);
             await repository.SaveAsync();
-            logger.LogDebug("AddCardInfoAsync inserted new card with Id {CardId}", newCard.Id);
-            return newCard.Id;
+            logger.LogDebug("AddCardInfoAsync inserted new card with CardNumber {CardNumber}", newCard.CardNumber);
         }
 
         private async Task<bool> IsCardDuplicate(string name)
