@@ -13,9 +13,9 @@ namespace RupeeWise.Server.Controllers
         public async Task<IActionResult> AddCardUpdateInfo(CardInfo cardDetails)
         {            
             logger.LogInformation("AddCardUpdateInfo called with CardInfo {@CardInfo}", cardDetails);
-            int id = await cardCommands.AddUpdateCardInfoAsync(cardDetails);
-            logger.LogInformation("AddCardUpdateInfo completed. CardId: {CardId}", id);
-            return Ok(id);
+            await cardCommands.AddUpdateCardInfoAsync(cardDetails);
+            logger.LogInformation("AddCardUpdateInfo completed. CardInfo {@CardInfo}", cardDetails);
+            return Ok();
         }
 
         [HttpGet]
@@ -40,11 +40,11 @@ namespace RupeeWise.Server.Controllers
 
         [HttpDelete]
         [Route("DeleteCardInfo")]
-        public async Task<IActionResult> DeleteCardInfo([FromQuery] int cardId)
+        public async Task<IActionResult> DeleteCardInfo([FromQuery] string cardNumber)
         {
-            logger.LogInformation("DeleteCardInfo called for CardId {CardId}", cardId);
-            await cardCommands.DeleteCardInfoAsync(cardId);
-            logger.LogInformation("DeleteCardInfo completed for CardId {CardId}", cardId);
+            logger.LogInformation("DeleteCardInfo called for CardNumber {CardNumber}", cardNumber);
+            await cardCommands.DeleteCardInfoAsync(cardNumber);
+            logger.LogInformation("DeleteCardInfo completed for CardNumber {CardNumber}", cardNumber);
             return Ok();
         }
     }
