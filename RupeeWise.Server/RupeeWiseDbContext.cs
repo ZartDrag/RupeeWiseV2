@@ -8,5 +8,6 @@ namespace RupeeWise.Server
         public RupeeWiseDbContext(DbContextOptions<RupeeWiseDbContext> options) : base(options) { }
 
         public DbSet<CardMaster> CardMasters { get; set; }
+        public DbSet<BankMaster> BankMasters { get; set; }
     }
 }
