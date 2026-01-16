@@ -29,5 +29,16 @@ namespace RupeeWise.Server.Repository
         {
             await _dbContext.CardMasters.AddAsync(cardInfo);
         }
+
+        
+        public IQueryable<BankMaster> GetTrackedBankMasterQueryable()
+        {
+            return _dbContext.BankMasters;
+        }
+
+        public async Task InsertBankInfoAsync(BankMaster bankInfo)
+        {
+            await _dbContext.BankMasters.AddAsync(bankInfo);
+        }
     }
 }

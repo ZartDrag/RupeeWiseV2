@@ -27,6 +27,7 @@ builder.Host.UseSerilog();
 
 builder.Services.AddScoped<ICardCommands, CardCommands>();
 builder.Services.AddScoped<ICardQueries, CardQueries>();
+builder.Services.AddScoped<IBankCommands, BankCommands>();
 builder.Services.AddScoped<IRepository, Repository>();
 
 var app = builder.Build();

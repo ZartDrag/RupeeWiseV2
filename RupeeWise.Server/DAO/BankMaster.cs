@@ -1,9 +1,18 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using RupeeWise.Server.DTO;
+using System.ComponentModel.DataAnnotations;
 
 namespace RupeeWise.Server.DAO
 {
     public class BankMaster
     {
+        public BankMaster() { }
+        public BankMaster(BankInfo bankInfo)
+        {
+            AccountNumber = bankInfo.AccountNumber!;
+            BankName = bankInfo.BankName!;
+            Balance = (double)bankInfo.Balance!;
+        }
+
         [Key]
         public string AccountNumber { get; set; }=string.Empty;
         public string BankName { get; set; }= string.Empty;
