@@ -21,6 +21,23 @@ namespace RupeeWise.Server.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("RupeeWise.Server.DAO.BankMaster", b =>
+                {
+                    b.Property<string>("AccountNumber")
+                        .HasColumnType("text");
+
+                    b.Property<double>("Balance")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("BankName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("AccountNumber");
+
+                    b.ToTable("BankMasters");
+                });
+
             modelBuilder.Entity("RupeeWise.Server.DAO.CardMaster", b =>
                 {
                     b.Property<string>("CardNumber")

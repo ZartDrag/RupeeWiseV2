@@ -14,5 +14,9 @@ namespace RupeeWise.Server.Repository
 
         Task DeleteCardAsync(string cardNumber);
 
+
+        Task InsertBankInfoAsync(BankMaster bankInfo);
+        IQueryable<BankMaster> GetTrackedBankMasterQueryable();
+
     }
 }
