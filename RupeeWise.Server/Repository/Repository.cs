@@ -30,7 +30,10 @@ namespace RupeeWise.Server.Repository
             await _dbContext.CardMasters.AddAsync(cardInfo);
         }
 
-        
+        public IQueryable<BankMaster> GetBankMasterQueryable()
+        {
+            return _dbContext.BankMasters.AsNoTracking();
+        }
         public IQueryable<BankMaster> GetTrackedBankMasterQueryable()
         {
             return _dbContext.BankMasters;

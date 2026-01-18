@@ -18,5 +18,7 @@ namespace RupeeWise.Server.Repository
         Task InsertBankInfoAsync(BankMaster bankInfo);
         IQueryable<BankMaster> GetTrackedBankMasterQueryable();
 
+        IQueryable<BankMaster> GetBankMasterQueryable();
+
     }
 }

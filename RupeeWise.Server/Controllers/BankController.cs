@@ -6,7 +6,7 @@ namespace RupeeWise.Server.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    public class BankController(IBankCommands bankCommands, ILogger<BankController> logger) : Controller
+    public class BankController(IBankCommands bankCommands, IBankQueries bankQueries, ILogger<BankController> logger) : Controller
     {
         [HttpPost]
         [Route("AddUpdateBankInfo")]
@@ -16,6 +16,16 @@ namespace RupeeWise.Server.Controllers
             await bankCommands.AddUpdateBankInfoAsync(bankDetails);
             logger.LogInformation("AddUpdateBankInfo completed. {@BankInfo}", bankDetails);
             return Ok();
+        }
+
+        [HttpGet]
+        [Route("GetAllBanksInfo")]
+        public async Task<IActionResult> GetAllBanksInfo()
+        {
+            logger.LogInformation("GetAllBanksInfo called");
+            List<BankInfo> banks = await bankQueries.GetAllBanksInfoAsync();
+            logger.LogInformation("GetAllBanksInfo returning {Count} entries", banks?.Count ?? 0);
+            return Ok(banks);
         }
     }
 }
