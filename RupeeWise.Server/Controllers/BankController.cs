@@ -48,6 +48,15 @@ namespace RupeeWise.Server.Controllers
             return Ok(updatedAmount);
         }
 
+        [HttpPost]
+        [Route("WithdrawBankAmount")]
+        public async Task<IActionResult> WithdrawBankAmount([FromQuery] string accountNumber, [FromQuery] double amount)
+        {
+            logger.LogInformation("WithdrawBankAmount called with {amount} for {AccountNumber}", amount, accountNumber);
+            double updatedAmount = await bankCommands.WithdrawBankAmountAsync(accountNumber, amount);
+            logger.LogInformation("WithdrawBankAmount returning {updatedAmount} for {AccountNumber}", updatedAmount, accountNumber);
+            return Ok(updatedAmount);
+        }
 
     }
 }

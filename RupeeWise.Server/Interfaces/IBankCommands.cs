@@ -6,5 +6,8 @@ namespace RupeeWise.Server.Interfaces
     {
         Task AddUpdateBankInfoAsync(BankInfo bankInfo);
         Task<double> DepositBankAmountAsync(string accountNumber, double amount);
+
+        Task<double> WithdrawBankAmountAsync(string accountNumber, double amount);
+
     }
 }

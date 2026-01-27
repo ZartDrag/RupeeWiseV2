@@ -46,5 +46,23 @@ namespace RupeeWise.Server.Commands
                 throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, "Bank with this accountNumber doest exists");
             }
         }
+
+        public async Task<double> WithdrawBankAmountAsync(string accountNumber, double amount)
+        {
+            logger.LogDebug("WithdrawBankAmountAsync called with {amount} for {AccountNumber}", amount, accountNumber);
+            BankMaster? bank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == accountNumber).FirstOrDefaultAsync();
+            if (bank != null)
+            {
+                bank.Balance -= amount;
+                await repository.SaveAsync();
+                logger.LogDebug("WithdrawBankAmountAsync updated balance {balance} for AccountNumber {AccountNumber}", bank.Balance, accountNumber);
+                return bank.Balance;
+            }
+            else
+            {
+                logger.LogWarning("WithdrawBankAmountAsync: Bank Account doest exist: {AccountNumber}", accountNumber);
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, "Bank with this accountNumber doest exists");
+            }
+        }
     }
 }
