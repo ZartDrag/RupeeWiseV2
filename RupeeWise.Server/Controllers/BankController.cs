@@ -27,5 +27,17 @@ namespace RupeeWise.Server.Controllers
             logger.LogInformation("GetAllBanksInfo returning {Count} entries", banks?.Count ?? 0);
             return Ok(banks);
         }
+
+        [HttpGet]
+        [Route("GetBankInfo")]
+        public async Task<IActionResult> GetBankInfo([FromQuery] string AccountNumber)
+        {
+            logger.LogInformation("GetBankInfo called");
+            BankInfo? bank = await bankQueries.GetBankInfoAsync(AccountNumber);
+            logger.LogInformation("GetBankInfo returning {@bank}", bank);
+            return Ok(bank);
+        }
+
+
     }
 }
