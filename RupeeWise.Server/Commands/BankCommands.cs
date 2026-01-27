@@ -64,5 +64,25 @@ namespace RupeeWise.Server.Commands
                 throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, "Bank with this accountNumber doest exists");
             }
         }
+
+        public async Task TransferBankAmountAsync(string fromBankAccount, string toBankAccount, double transferAmount)
+        {
+            logger.LogDebug("TransferBankAmount called to transfer {transferAmount} from {fromBankAccount} to {toBankAccount}", transferAmount, fromBankAccount, toBankAccount);
+            BankMaster? fromBank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == fromBankAccount).FirstOrDefaultAsync();
+            BankMaster? toBank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == toBankAccount).FirstOrDefaultAsync();
+            if(fromBank != null && toBank != null)
+            {
+                fromBank.Balance -= transferAmount;
+                await repository.SaveAsync();
+                toBank.Balance += transferAmount;
+                await repository.SaveAsync();
+                logger.LogDebug("TransferBankAmount transferred {transferAmount} from {fromBankAccount} to {toBankAccount}", transferAmount, fromBankAccount, toBankAccount);
+            }
+            else
+            {
+                logger.LogWarning("TransferBankAmountAsync failed: One or both bank accounts do not exist. FromAccount: {fromBankAccount}, ToAccount: {toBankAccount}", fromBankAccount, toBankAccount);
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, "One or both bank accounts do not exist");
+            }
+        }
     }
 }
