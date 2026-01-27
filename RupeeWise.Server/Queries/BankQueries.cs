@@ -17,10 +17,10 @@ namespace RupeeWise.Server.Queries
             return bankInfo;
         }
 
-        public async Task<BankInfo?> GetBankInfoAsync(string AccountNumber)
+        public async Task<BankInfo?> GetBankInfoAsync(string accountNumber)
         {
             logger.LogDebug("GetBankInfoAsync Called");
-            BankInfo? bankInfo = (await repository.GetBankMasterQueryable().Where(b=> b.AccountNumber == AccountNumber).FirstOrDefaultAsync())?.GetAsBankInfo();
+            BankInfo? bankInfo = (await repository.GetBankMasterQueryable().Where(b=> b.AccountNumber == accountNumber).FirstOrDefaultAsync())?.GetAsBankInfo();
             logger.LogDebug("Fetched {@bankInfo} enteries from the DB", bankInfo);
             return bankInfo;
         }

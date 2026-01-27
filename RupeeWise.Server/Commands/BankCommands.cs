@@ -28,5 +28,23 @@ namespace RupeeWise.Server.Commands
                 logger.LogDebug("AddUpdateBankInfoAsync saved changes for AccountNumber {AccountNumber}", bankInfo.AccountNumber);
             }
         }
+
+        public async Task<double> DepositBankAmountAsync(string accountNumber, double amount)
+        {
+            logger.LogDebug("DepositBankAmountAsync called with {amount} for {AccountNumber}", amount, accountNumber);
+            BankMaster? bank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == accountNumber).FirstOrDefaultAsync();
+            if(bank != null)
+            {
+                bank.Balance += amount;
+                await repository.SaveAsync();
+                logger.LogDebug("DepositBankAmountAsync updated balance {balance} for AccountNumber {AccountNumber}", bank.Balance, accountNumber);
+                return bank.Balance;
+            }
+            else
+            {
+                logger.LogWarning("DepositBankAmountAsync: Bank Account doest exist: {AccountNumber}", accountNumber);
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, "Bank with this accountNumber doest exists");
+            }
+        }
     }
 }

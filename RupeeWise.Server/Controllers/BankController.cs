@@ -30,12 +30,22 @@ namespace RupeeWise.Server.Controllers
 
         [HttpGet]
         [Route("GetBankInfo")]
-        public async Task<IActionResult> GetBankInfo([FromQuery] string AccountNumber)
+        public async Task<IActionResult> GetBankInfo([FromQuery] string accountNumber)
         {
-            logger.LogInformation("GetBankInfo called");
-            BankInfo? bank = await bankQueries.GetBankInfoAsync(AccountNumber);
-            logger.LogInformation("GetBankInfo returning {@bank}", bank);
+            logger.LogInformation("GetBankInfo called with {AccountNumber}", accountNumber);
+            BankInfo? bank = await bankQueries.GetBankInfoAsync(accountNumber);
+            logger.LogInformation("GetBankInfo returning {@BankInfo}", bank);
             return Ok(bank);
+        }
+
+        [HttpPost]
+        [Route("DepositBankAmount")]
+        public async Task<IActionResult> DepositBankAmount([FromQuery] string accountNumber, [FromQuery] double amount)
+        {
+            logger.LogInformation("DepositBankAmount called with {amount} for {AccountNumber}", amount, accountNumber);
+            double updatedAmount = await bankCommands.DepositBankAmountAsync(accountNumber, amount);
+            logger.LogInformation("DepositBankAmount returning {updatedAmount} for {AccountNumber}", updatedAmount, accountNumber);
+            return Ok(updatedAmount);
         }
 
 
