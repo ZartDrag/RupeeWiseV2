@@ -10,7 +10,7 @@ namespace RupeeWise.Server.Interfaces
 
         Task<double> WithdrawBankAmountAsync(string accountNumber, double amount);
 
-        Task TransferBankAmountAsync(string fromBankAccount, string toBankAccount, double transferAmount);
+        Task<Dictionary<string, double>> TransferBankAmountAsync(string fromBankAccount, string toBankAccount, double transferAmount);
 
     }
 }

@@ -42,8 +42,7 @@ namespace RupeeWise.Server.Commands
 
             if (await IsCardDuplicate(cardInfo.Name))
             {
-                logger.LogWarning("AddCardInfoAsync: Duplicate card name detected: {Name}", cardInfo.Name);
-                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, "A card with this name already exists");
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"AddCardInfoAsync: A card with the name '{cardInfo.Name}' already exists");
             }
 
             CardMaster newCard = new CardMaster(cardInfo);

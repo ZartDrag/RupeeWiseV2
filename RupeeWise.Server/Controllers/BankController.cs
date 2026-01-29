@@ -63,9 +63,9 @@ namespace RupeeWise.Server.Controllers
         public async Task<IActionResult> TransferBankAmount([FromQuery] string fromBankAccount, [FromQuery] string toBankAccount, [FromQuery] double transferAmount)
         {
             logger.LogInformation("TransferBankAmount called to transfer {transferAmount} from {fromBankAccount} to {toBankAccount}", transferAmount, fromBankAccount, toBankAccount);
-            await bankCommands.TransferBankAmountAsync(fromBankAccount, toBankAccount, transferAmount);
+            Dictionary<string, double> updatedBankBalance = await bankCommands.TransferBankAmountAsync(fromBankAccount, toBankAccount, transferAmount);
             logger.LogInformation("TransferBankAmount completed for amount {transferAmount} from {fromBankAccount} to {toBankAccount}", transferAmount, fromBankAccount, toBankAccount);
-            return Ok();
+            return Ok(updatedBankBalance);
         }
 
     }
