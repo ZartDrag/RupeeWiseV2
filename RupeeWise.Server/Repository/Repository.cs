@@ -43,5 +43,15 @@ namespace RupeeWise.Server.Repository
         {
             await _dbContext.BankMasters.AddAsync(bankInfo);
         }
+
+        public IQueryable<ExpenseGroupMaster> GetTrackedExpenseGroupMasterQueryable()
+        {
+            return _dbContext.ExpenseGroupMasters;
+        }
+
+        public async Task InsertExpenseGroupsInfoAsync(List<ExpenseGroupMaster> expenseGroupsInfo)
+        {
+            await _dbContext.AddRangeAsync(expenseGroupsInfo);
+        }
     }
 }

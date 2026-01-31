@@ -20,5 +20,10 @@ namespace RupeeWise.Server.Repository
 
         IQueryable<BankMaster> GetBankMasterQueryable();
 
+
+        IQueryable<ExpenseGroupMaster> GetTrackedExpenseGroupMasterQueryable();
+
+        Task InsertExpenseGroupsInfoAsync(List<ExpenseGroupMaster> expenseGroupsInfo);
+
     }
 }
