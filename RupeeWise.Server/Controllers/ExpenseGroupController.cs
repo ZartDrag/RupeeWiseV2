@@ -1,12 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using RupeeWise.Server.DTO;
 using RupeeWise.Server.Interfaces;
+using RupeeWise.Server.Queries;
 
 namespace RupeeWise.Server.Controllers
 {
     [ApiController]
     [Route("[controller]")]
-    public class ExpenseGroupController(IExpenseGroupCommands expenseGroupCommands, ILogger<ExpenseGroupController> logger) : Controller
+    public class ExpenseGroupController(IExpenseGroupCommands expenseGroupCommands, IExpenseGroupQueries expenseGroupQueries, ILogger<ExpenseGroupController> logger) : Controller
     {
         [HttpPost]
         [Route("AddUpdateExpenseGroup")]
@@ -18,6 +19,12 @@ namespace RupeeWise.Server.Controllers
             return Ok(id);
         }
 
-
+        [HttpGet]
+        [Route("GetAllExpenseGroups")]
+        public async Task<IActionResult> GetAllExpenseGroups()
+        {
+            List<ExpenseGroupInfo> expenseGroups = await expenseGroupQueries.GetAllExpenseGroupsAsync();
+            return Ok(expenseGroups);
+        }
     }
 }

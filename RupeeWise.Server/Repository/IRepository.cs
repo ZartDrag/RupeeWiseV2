@@ -25,5 +25,7 @@ namespace RupeeWise.Server.Repository
 
         Task InsertExpenseGroupsInfoAsync(List<ExpenseGroupMaster> expenseGroupsInfo);
 
+        IQueryable<ExpenseGroupMaster> GetExpenseGroupMasterQueryable();
+
     }
 }

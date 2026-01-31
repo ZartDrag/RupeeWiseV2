@@ -30,6 +30,7 @@ builder.Services.AddScoped<ICardQueries, CardQueries>();
 builder.Services.AddScoped<IBankCommands, BankCommands>();
 builder.Services.AddScoped<IBankQueries, BankQueries>();
 builder.Services.AddScoped<IExpenseGroupCommands, ExpenseGroupCommands>();
+builder.Services.AddScoped<IExpenseGroupQueries, ExpenseGroupQueries>();
 builder.Services.AddScoped<IRepository, Repository>();
 
 var app = builder.Build();
