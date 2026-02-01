@@ -6,7 +6,7 @@ using RupeeWise.Server.Repository;
 
 namespace RupeeWise.Server.Commands
 {
-    public class ExpenseGroupCommands(IRepository repository, ILogger<ExpenseGroupCommands> logger) : IExpenseGroupCommands
+    public class ExpenseGroupCommands(IRepository repository, IReadOnlyList<ExpenseGroupInfo> defaultExpenseGroups, ILogger<ExpenseGroupCommands> logger) : IExpenseGroupCommands
     {
         public async Task<int> AddUpdateExpenseGroupAsync(ExpenseGroupInfo expenseGroupInfo)
         {
@@ -23,6 +23,14 @@ namespace RupeeWise.Server.Commands
             expenseGroup.Category = expenseGroupInfo.Category?? String.Empty;
             await repository.SaveAsync();
             return expenseGroup.Id;
+        }
+
+        public async Task AddDefaultExpenseGroupsAsync()
+        {
+            List<string> existingExpenseGroups = await repository.GetExpenseGroupMasterQueryable().Select(e => e.Name.ToLower()).ToListAsync();
+
+            List<ExpenseGroupMaster> newExpenseGroups = defaultExpenseGroups.Where(e => !existingExpenseGroups.Contains(e.Name!.ToLower())).Select(e=> new ExpenseGroupMaster(e)).ToList();
+            await AddExpenseGroupsAsync(newExpenseGroups);
         }
 
         private async Task AddExpenseGroupsAsync(List<ExpenseGroupMaster> expenseGroups)

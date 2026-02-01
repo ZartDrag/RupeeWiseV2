@@ -19,6 +19,14 @@ namespace RupeeWise.Server.Controllers
             return Ok(id);
         }
 
+        [HttpPost]
+        [Route("AddDefaultExpenseGroups")]
+        public async Task<IActionResult> AddDefaultExpenseGroups()
+        {
+            await expenseGroupCommands.AddDefaultExpenseGroupsAsync();
+            return Ok();
+        }
+
         [HttpGet]
         [Route("GetAllExpenseGroups")]
         public async Task<IActionResult> GetAllExpenseGroups()

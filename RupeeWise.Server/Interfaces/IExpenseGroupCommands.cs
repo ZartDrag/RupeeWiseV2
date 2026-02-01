@@ -6,5 +6,6 @@ namespace RupeeWise.Server.Interfaces
     {
         Task<int> AddUpdateExpenseGroupAsync(ExpenseGroupInfo expenseGroupInfo);
         Task DeleteExpenseGroupInfoAsync(int expenseGroupId);
+        Task AddDefaultExpenseGroupsAsync();
     }
 }
