@@ -59,9 +59,9 @@ namespace RupeeWise.Server.Repository
             await _dbContext.AddRangeAsync(expenseGroupsInfo);
         }
 
-        public async Task DeleteExpenseGroupAsync(int expenseGroupId)
+        public async Task DeleteExpenseGroupAsync(string expenseGroupName)
         {
-            await _dbContext.ExpenseGroupMasters.Where(e => e.Id == expenseGroupId).ExecuteDeleteAsync();
+            await _dbContext.ExpenseGroupMasters.Where(e => e.Name == expenseGroupName).ExecuteDeleteAsync();
         }
     }
 }

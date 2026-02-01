@@ -39,9 +39,9 @@ namespace RupeeWise.Server.Commands
             await repository.SaveAsync();
         }
 
-        public async Task DeleteExpenseGroupInfoAsync(int expenseGroupId)
+        public async Task DeleteExpenseGroupInfoAsync(string expenseGroupName)
         {
-            await repository.DeleteExpenseGroupAsync(expenseGroupId);
+            await repository.DeleteExpenseGroupAsync(expenseGroupName);
         }
     }
 }

@@ -37,9 +37,9 @@ namespace RupeeWise.Server.Controllers
 
         [HttpDelete]
         [Route("DeleteExpenseGroupInfo")]
-        public async Task<IActionResult> DeleteExpenseGroupInfo([FromQuery] int expenseGroupId)
+        public async Task<IActionResult> DeleteExpenseGroupInfo([FromQuery] string expenseGroupName)
         {
-            await expenseGroupCommands.DeleteExpenseGroupInfoAsync(expenseGroupId);
+            await expenseGroupCommands.DeleteExpenseGroupInfoAsync(expenseGroupName);
             return Ok();
         }
     }
