@@ -11,7 +11,7 @@ namespace RupeeWise.Server.Controllers
     {
         [HttpPost]
         [Route("AddUpdateExpenseGroup")]
-        public async Task<IActionResult> AddUpdateExpenseGroup(ExpenseGroupInfo expenseGroupInfo)
+        public async Task<IActionResult> AddUpdateExpenseGroup([FromBody] ExpenseGroupInfo expenseGroupInfo)
         {
             logger.LogInformation("AddUpdateExpenseGroup called with ExpenseGroup  {@ExpenseGroupInfo}", expenseGroupInfo);
             int id = await expenseGroupCommands.AddUpdateExpenseGroupAsync(expenseGroupInfo);

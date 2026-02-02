@@ -10,7 +10,7 @@ namespace RupeeWise.Server.Controllers
     {
         [HttpPost]
         [Route("AddUpdateBankInfo")]
-        public async Task<IActionResult> AddUpdateBankInfo(BankInfo bankDetails)
+        public async Task<IActionResult> AddUpdateBankInfo([FromBody] BankInfo bankDetails)
         {
             logger.LogInformation("AddUpdateBankInfo called with {@BankInfo}", bankDetails);
             await bankCommands.AddUpdateBankInfoAsync(bankDetails);
