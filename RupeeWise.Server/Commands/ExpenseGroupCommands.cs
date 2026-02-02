@@ -2,11 +2,12 @@
 using RupeeWise.Server.DAO;
 using RupeeWise.Server.DTO;
 using RupeeWise.Server.Interfaces;
+using RupeeWise.Server.Migrations;
 using RupeeWise.Server.Repository;
 
 namespace RupeeWise.Server.Commands
 {
-    public class ExpenseGroupCommands(IRepository repository, IReadOnlyList<ExpenseGroupInfo> defaultExpenseGroups, ILogger<ExpenseGroupCommands> logger) : IExpenseGroupCommands
+    public class ExpenseGroupCommands(IRepository repository, IReadOnlyList<ExpenseGroupInfo> defaultExpenseGroups) : IExpenseGroupCommands
     {
         public async Task<int> AddUpdateExpenseGroupAsync(ExpenseGroupInfo expenseGroupInfo)
         {
@@ -15,7 +16,8 @@ namespace RupeeWise.Server.Commands
             {
                 ExpenseGroupMaster newExpenseGroup = new ExpenseGroupMaster(expenseGroupInfo);
                 List<ExpenseGroupMaster> expenseGroups = new List<ExpenseGroupMaster> { newExpenseGroup };
-                await AddExpenseGroupsAsync(expenseGroups);
+                await repository.InsertExpenseGroupsInfoAsync(expenseGroups);
+                await repository.SaveAsync();
                 return newExpenseGroup.Id;
             }
 
@@ -30,14 +32,10 @@ namespace RupeeWise.Server.Commands
             List<string> existingExpenseGroups = await repository.GetExpenseGroupMasterQueryable().Select(e => e.Name.ToLower()).ToListAsync();
 
             List<ExpenseGroupMaster> newExpenseGroups = defaultExpenseGroups.Where(e => !existingExpenseGroups.Contains(e.Name!.ToLower())).Select(e=> new ExpenseGroupMaster(e)).ToList();
-            await AddExpenseGroupsAsync(newExpenseGroups);
-        }
-
-        private async Task AddExpenseGroupsAsync(List<ExpenseGroupMaster> expenseGroups)
-        {
-            await repository.InsertExpenseGroupsInfoAsync(expenseGroups);
+            await repository.InsertExpenseGroupsInfoAsync(newExpenseGroups);
             await repository.SaveAsync();
         }
+
 
         public async Task DeleteExpenseGroupInfoAsync(string expenseGroupName)
         {
