@@ -21,7 +21,7 @@ namespace RupeeWise.Server.Commands
                 return newExpenseGroup.Id;
             }
 
-            expenseGroup.Limit = expenseGroupInfo.Limit?? 0;
+            expenseGroup.Limit = expenseGroupInfo.Limit;
             expenseGroup.Category = expenseGroupInfo.Category?? String.Empty;
             await repository.SaveAsync();
             return expenseGroup.Id;

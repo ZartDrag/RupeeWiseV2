@@ -9,14 +9,14 @@ namespace RupeeWise.Server.DAO
         public ExpenseGroupMaster(ExpenseGroupInfo expenseGroupInfo) 
         {
             Name = expenseGroupInfo.Name!;
-            Limit = (double)expenseGroupInfo.Limit!;
+            Limit = expenseGroupInfo.Limit;
             Category = expenseGroupInfo.Category!;
         }
 
 
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
-        public double Limit { get; set; }
+        public double? Limit { get; set; }
         public string Category { get; set; } = string.Empty;
 
         public ExpenseGroupInfo GetAsExpenseGroupInfo()
