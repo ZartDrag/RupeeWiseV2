@@ -9,7 +9,7 @@ namespace RupeeWise.Server.Queries
     {
         public async Task<List<ExpenseGroupInfo>> GetAllExpenseGroupsAsync()
         {
-            List<ExpenseGroupInfo> expenseGroupInfo = await repository.GetExpenseGroupMasterQueryable().Select(e => e.GetAsExpenseGroupInfo()).ToListAsync();
+            List<ExpenseGroupInfo> expenseGroupInfo = await repository.GetExpenseGroupMasterQueryable().Select(e => new ExpenseGroupInfo(e)).ToListAsync();
             return expenseGroupInfo;
         }
     }

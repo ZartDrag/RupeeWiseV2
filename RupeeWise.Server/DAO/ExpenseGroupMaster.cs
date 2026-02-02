@@ -19,15 +19,5 @@ namespace RupeeWise.Server.DAO
         public double? Limit { get; set; }
         public string Category { get; set; } = string.Empty;
 
-        public ExpenseGroupInfo GetAsExpenseGroupInfo()
-        {
-            return new ExpenseGroupInfo
-            {
-                Name = Name,
-                Limit = Limit,
-                Category = Category
-            };
-        }
-
     }
 }
