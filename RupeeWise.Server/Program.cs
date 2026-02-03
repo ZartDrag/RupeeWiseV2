@@ -6,7 +6,6 @@ using RupeeWise.Server.Interfaces;
 using RupeeWise.Server.Middlewares;
 using RupeeWise.Server.Queries;
 using RupeeWise.Server.Repository;
-using RupeeWise.Server.DTO;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -34,12 +33,6 @@ builder.Services.AddScoped<IExpenseGroupCommands, ExpenseGroupCommands>();
 builder.Services.AddScoped<IExpenseGroupQueries, ExpenseGroupQueries>();
 builder.Services.AddScoped<IRepository, Repository>();
 
-builder.Services.AddSingleton<IReadOnlyList<ExpenseGroupInfo>>(
-    builder.Configuration
-           .GetSection("ExpenseGroups")
-           .Get<List<ExpenseGroupInfo>>()!
-           .AsReadOnly()
-);
 
 var app = builder.Build();
 
