@@ -19,14 +19,5 @@ namespace RupeeWise.Server.DAO
         public string BankName { get; set; }= string.Empty;
         public double Balance { get; set; }
 
-        public BankInfo GetAsBankInfo()
-        {
-            return new BankInfo
-            {
-                AccountNumber = AccountNumber,
-                BankName = BankName,
-                Balance = Balance
-            };
-        }
     }
 }

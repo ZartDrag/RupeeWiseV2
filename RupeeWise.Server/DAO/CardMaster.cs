@@ -21,14 +21,5 @@ namespace RupeeWise.Server.DAO
 
         public double Limit { get; set; }
 
-        public CardInfo GetAsCardInfo()
-        {
-            return new CardInfo
-            {
-                CardNumber = CardNumber,
-                Name = Name,
-                Limit = Limit
-            };
-        }
     }
 }

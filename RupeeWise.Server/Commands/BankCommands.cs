@@ -42,8 +42,7 @@ namespace RupeeWise.Server.Commands
             }
             else
             {
-                logger.LogWarning("DepositBankAmountAsync: Bank Account doest exist: {AccountNumber}", accountNumber);
-                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, "Bank with this accountNumber doest exists");
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"DepositBankAmountAsync: Bank with the '{accountNumber}' accountNumber doest exists");
             }
         }
 
@@ -60,8 +59,7 @@ namespace RupeeWise.Server.Commands
             }
             else
             {
-                logger.LogWarning("WithdrawBankAmountAsync: Bank Account doest exist: {AccountNumber}", accountNumber);
-                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, "Bank with this accountNumber doest exists");
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"WithdrawBankAmountAsync: Bank with the accountNumber '{accountNumber}' doest exists");
             }
         }
 

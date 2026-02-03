@@ -33,7 +33,7 @@ namespace RupeeWise.Server.Controllers
         public async Task<IActionResult> GetBankInfo([FromQuery] string accountNumber)
         {
             logger.LogInformation("GetBankInfo called with {AccountNumber}", accountNumber);
-            BankInfo? bank = await bankQueries.GetBankInfoAsync(accountNumber);
+            BankInfo bank = await bankQueries.GetBankInfoAsync(accountNumber);
             logger.LogInformation("GetBankInfo returning {@BankInfo}", bank);
             return Ok(bank);
         }
