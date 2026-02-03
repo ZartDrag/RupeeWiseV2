@@ -4,6 +4,7 @@ using RupeeWise.Server.DTO;
 using RupeeWise.Server.Interfaces;
 using RupeeWise.Server.Repository;
 using System.Dynamic;
+using static RupeeWise.Server.DTO.BankRequests;
 
 namespace RupeeWise.Server.Commands
 {
@@ -29,62 +30,62 @@ namespace RupeeWise.Server.Commands
             }
         }
 
-        public async Task<double> DepositBankAmountAsync(string accountNumber, double amount)
+        public async Task<double> DepositBankAmountAsync(AccountAmountRequest accountAmountRequest)
         {
-            logger.LogDebug("DepositBankAmountAsync called with {amount} for {AccountNumber}", amount, accountNumber);
-            BankMaster? bank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == accountNumber).FirstOrDefaultAsync();
+            logger.LogDebug("DepositBankAmountAsync called with {amount} for {AccountNumber}", accountAmountRequest.Amount, accountAmountRequest.AccountNumber);
+            BankMaster? bank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == accountAmountRequest.AccountNumber).FirstOrDefaultAsync();
             if(bank != null)
             {
-                bank.Balance += amount;
+                bank.Balance += accountAmountRequest.Amount;
                 await repository.SaveAsync();
-                logger.LogDebug("DepositBankAmountAsync updated balance {balance} for AccountNumber {AccountNumber}", bank.Balance, accountNumber);
+                logger.LogDebug("DepositBankAmountAsync updated balance {balance} for AccountNumber {AccountNumber}", bank.Balance, accountAmountRequest.AccountNumber);
                 return bank.Balance;
             }
             else
             {
-                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"DepositBankAmountAsync: Bank with the '{accountNumber}' accountNumber doest exists");
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"DepositBankAmountAsync: Bank with the '{accountAmountRequest.AccountNumber}' accountNumber doest exists");
             }
         }
 
-        public async Task<double> WithdrawBankAmountAsync(string accountNumber, double amount)
+        public async Task<double> WithdrawBankAmountAsync(AccountAmountRequest accountAmountRequest)
         {
-            logger.LogDebug("WithdrawBankAmountAsync called with {amount} for {AccountNumber}", amount, accountNumber);
-            BankMaster? bank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == accountNumber).FirstOrDefaultAsync();
+            logger.LogDebug("WithdrawBankAmountAsync called with {amount} for {AccountNumber}", accountAmountRequest.Amount, accountAmountRequest.AccountNumber);
+            BankMaster? bank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == accountAmountRequest.AccountNumber).FirstOrDefaultAsync();
             if (bank != null)
             {
-                bank.Balance -= amount;
+                bank.Balance -= accountAmountRequest.Amount;
                 await repository.SaveAsync();
-                logger.LogDebug("WithdrawBankAmountAsync updated balance {balance} for AccountNumber {AccountNumber}", bank.Balance, accountNumber);
+                logger.LogDebug("WithdrawBankAmountAsync updated balance {balance} for AccountNumber {AccountNumber}", bank.Balance, accountAmountRequest.AccountNumber);
                 return bank.Balance;
             }
             else
             {
-                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"WithdrawBankAmountAsync: Bank with the accountNumber '{accountNumber}' doest exists");
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"WithdrawBankAmountAsync: Bank with the accountNumber '{accountAmountRequest.AccountNumber}' doest exists");
             }
         }
 
-        public async Task<Dictionary<string, double>> TransferBankAmountAsync(string fromBankAccount, string toBankAccount, double transferAmount)
+        public async Task<Dictionary<string, double>> TransferBankAmountAsync(TransferRequest transferRequest)
         {
-            logger.LogDebug("TransferBankAmount called to transfer {transferAmount} from {fromBankAccount} to {toBankAccount}", transferAmount, fromBankAccount, toBankAccount);
-            BankMaster? fromBank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == fromBankAccount).FirstOrDefaultAsync();
-            BankMaster? toBank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == toBankAccount).FirstOrDefaultAsync();
+            logger.LogDebug("TransferBankAmount called to transfer {transferAmount} from {fromBankAccount} to {toBankAccount}", transferRequest.Amount, transferRequest.FromBankAccount, transferRequest.ToBankAccount);
+            BankMaster? fromBank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == transferRequest.FromBankAccount).FirstOrDefaultAsync();
+            BankMaster? toBank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == transferRequest.ToBankAccount).FirstOrDefaultAsync();
             if(fromBank != null && toBank != null)
             {
-                fromBank.Balance -= transferAmount;
-                toBank.Balance += transferAmount;
+                fromBank.Balance -= transferRequest.Amount;
+                toBank.Balance += transferRequest.Amount;
                 await repository.SaveAsync();
 
-                logger.LogDebug("TransferBankAmount transferred {transferAmount} from {fromBankAccount} to {toBankAccount}", transferAmount, fromBankAccount, toBankAccount);
+                logger.LogDebug("TransferBankAmount transferred {transferAmount} from {fromBankAccount} to {toBankAccount}", transferRequest.Amount, transferRequest.FromBankAccount, transferRequest.ToBankAccount);
 
                 return new Dictionary<string, double>
                 {
-                    {fromBankAccount, fromBank.Balance},
-                    {toBankAccount, toBank.Balance}
+                    {fromBank.AccountNumber, fromBank.Balance},
+                    {toBank.AccountNumber, toBank.Balance}
                 };
             }
             else
             {
-                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"TransferBankAmountAsync failed: One or both bank accounts do not exist. FromAccount: {fromBankAccount}, ToAccount: {toBankAccount}");
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"TransferBankAmountAsync failed: One or both bank accounts do not exist. FromAccount: {transferRequest.FromBankAccount}, ToAccount: {transferRequest.ToBankAccount}");
             }
         }
 

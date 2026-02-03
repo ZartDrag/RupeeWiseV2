@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using RupeeWise.Server.DTO;
 using RupeeWise.Server.Interfaces;
+using static RupeeWise.Server.DTO.BankRequests;
 
 namespace RupeeWise.Server.Controllers
 {
@@ -40,31 +41,31 @@ namespace RupeeWise.Server.Controllers
 
         [HttpPost]
         [Route("DepositBankAmount")]
-        public async Task<IActionResult> DepositBankAmount([FromQuery] string accountNumber, [FromQuery] double amount)
+        public async Task<IActionResult> DepositBankAmount([FromBody] AccountAmountRequest accountAmountRequest)
         {
-            logger.LogInformation("DepositBankAmount called with {amount} for {AccountNumber}", amount, accountNumber);
-            double updatedAmount = await bankCommands.DepositBankAmountAsync(accountNumber, amount);
-            logger.LogInformation("DepositBankAmount returning {updatedAmount} for {AccountNumber}", updatedAmount, accountNumber);
+            logger.LogInformation("DepositBankAmount called with {amount} for {AccountNumber}", accountAmountRequest.Amount, accountAmountRequest.AccountNumber);
+            double updatedAmount = await bankCommands.DepositBankAmountAsync(accountAmountRequest);
+            logger.LogInformation("DepositBankAmount returning {updatedAmount} for {AccountNumber}", updatedAmount, accountAmountRequest.AccountNumber);
             return Ok(updatedAmount);
         }
 
         [HttpPost]
         [Route("WithdrawBankAmount")]
-        public async Task<IActionResult> WithdrawBankAmount([FromQuery] string accountNumber, [FromQuery] double amount)
+        public async Task<IActionResult> WithdrawBankAmount([FromBody] AccountAmountRequest accountAmountRequest)
         {
-            logger.LogInformation("WithdrawBankAmount called with {amount} for {AccountNumber}", amount, accountNumber);
-            double updatedAmount = await bankCommands.WithdrawBankAmountAsync(accountNumber, amount);
-            logger.LogInformation("WithdrawBankAmount returning {updatedAmount} for {AccountNumber}", updatedAmount, accountNumber);
+            logger.LogInformation("WithdrawBankAmount called with {amount} for {AccountNumber}", accountAmountRequest.Amount, accountAmountRequest.AccountNumber);
+            double updatedAmount = await bankCommands.WithdrawBankAmountAsync(accountAmountRequest);
+            logger.LogInformation("WithdrawBankAmount returning {updatedAmount} for {AccountNumber}", updatedAmount, accountAmountRequest.Amount);
             return Ok(updatedAmount);
         }
 
         [HttpPost]
         [Route("TransferBankAmount")]
-        public async Task<IActionResult> TransferBankAmount([FromQuery] string fromBankAccount, [FromQuery] string toBankAccount, [FromQuery] double transferAmount)
+        public async Task<IActionResult> TransferBankAmount([FromBody] TransferRequest transferRequest)
         {
-            logger.LogInformation("TransferBankAmount called to transfer {transferAmount} from {fromBankAccount} to {toBankAccount}", transferAmount, fromBankAccount, toBankAccount);
-            Dictionary<string, double> updatedBankBalance = await bankCommands.TransferBankAmountAsync(fromBankAccount, toBankAccount, transferAmount);
-            logger.LogInformation("TransferBankAmount completed for amount {transferAmount} from {fromBankAccount} to {toBankAccount}", transferAmount, fromBankAccount, toBankAccount);
+            logger.LogInformation("TransferBankAmount called to transfer {transferAmount} from {fromBankAccount} to {toBankAccount}", transferRequest.Amount, transferRequest.FromBankAccount, transferRequest.ToBankAccount);
+            Dictionary<string, double> updatedBankBalance = await bankCommands.TransferBankAmountAsync(transferRequest);
+            logger.LogInformation("TransferBankAmount completed for amount {transferAmount} from {fromBankAccount} to {toBankAccount}", transferRequest.Amount, transferRequest.FromBankAccount, transferRequest.ToBankAccount);
             return Ok(updatedBankBalance);
         }
 
