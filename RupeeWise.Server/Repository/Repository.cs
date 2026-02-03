@@ -44,6 +44,10 @@ namespace RupeeWise.Server.Repository
             await _dbContext.BankMasters.AddAsync(bankInfo);
         }
 
+        public async Task DeleteBankAsync(string accountNumber)
+        {
+            await _dbContext.BankMasters.Where(b => b.AccountNumber == accountNumber).ExecuteDeleteAsync();
+        }
         public IQueryable<ExpenseGroupMaster> GetTrackedExpenseGroupMasterQueryable()
         {
             return _dbContext.ExpenseGroupMasters;
@@ -63,5 +67,6 @@ namespace RupeeWise.Server.Repository
         {
             await _dbContext.ExpenseGroupMasters.Where(e => e.Name == expenseGroupName).ExecuteDeleteAsync();
         }
+
     }
 }

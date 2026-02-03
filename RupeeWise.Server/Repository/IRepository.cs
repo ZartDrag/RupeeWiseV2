@@ -20,6 +20,7 @@ namespace RupeeWise.Server.Repository
 
         IQueryable<BankMaster> GetBankMasterQueryable();
 
+        Task DeleteBankAsync(string accountNumber);
 
         IQueryable<ExpenseGroupMaster> GetTrackedExpenseGroupMasterQueryable();
 

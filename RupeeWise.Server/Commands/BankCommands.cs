@@ -87,5 +87,13 @@ namespace RupeeWise.Server.Commands
                 throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"TransferBankAmountAsync failed: One or both bank accounts do not exist. FromAccount: {fromBankAccount}, ToAccount: {toBankAccount}");
             }
         }
+
+        public async Task DeleteBankInfoAsync(string accountNumber)
+        {
+            logger.LogInformation("DeleteBankInfoAsync called for AccountNumber {AccountNumber}", accountNumber);
+            await repository.DeleteBankAsync(accountNumber);
+            logger.LogInformation("DeleteBankInfoAsync completed for AccountNumber {AccountNumber}", accountNumber);
+
+        }
     }
 }

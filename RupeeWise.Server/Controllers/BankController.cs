@@ -68,5 +68,15 @@ namespace RupeeWise.Server.Controllers
             return Ok(updatedBankBalance);
         }
 
+        [HttpDelete]
+        [Route("DeleteBankInfo")]
+        public async Task<IActionResult> DeleteBankInfo([FromQuery] string accountNumber)
+        {
+            logger.LogInformation("DeleteBankInfo called for AccountNumber {AccountNumber}", accountNumber);
+            await bankCommands.DeleteBankInfoAsync(accountNumber);
+            logger.LogInformation("DeleteBankInfo completed for AccountNumber {AccountNumber}", accountNumber);
+            return Ok();
+        }
+
     }
 }
