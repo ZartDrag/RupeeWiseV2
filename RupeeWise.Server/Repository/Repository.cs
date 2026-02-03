@@ -43,5 +43,30 @@ namespace RupeeWise.Server.Repository
         {
             await _dbContext.BankMasters.AddAsync(bankInfo);
         }
+
+        public async Task DeleteBankAsync(string accountNumber)
+        {
+            await _dbContext.BankMasters.Where(b => b.AccountNumber == accountNumber).ExecuteDeleteAsync();
+        }
+        public IQueryable<ExpenseGroupMaster> GetTrackedExpenseGroupMasterQueryable()
+        {
+            return _dbContext.ExpenseGroupMasters;
+        }
+
+        public IQueryable<ExpenseGroupMaster> GetExpenseGroupMasterQueryable()
+        {
+            return _dbContext.ExpenseGroupMasters.AsNoTracking();
+        }
+
+        public async Task InsertExpenseGroupsInfoAsync(List<ExpenseGroupMaster> expenseGroupsInfo)
+        {
+            await _dbContext.AddRangeAsync(expenseGroupsInfo);
+        }
+
+        public async Task DeleteExpenseGroupAsync(string expenseGroupName)
+        {
+            await _dbContext.ExpenseGroupMasters.Where(e => e.Name == expenseGroupName).ExecuteDeleteAsync();
+        }
+
     }
 }
