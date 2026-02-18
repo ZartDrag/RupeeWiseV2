@@ -82,6 +82,10 @@ namespace RupeeWise.Server.Repository
         {
             return _dbContext.CashMasters.AsNoTracking();
         }
+        public IQueryable<CashMaster> GetTrackedCashMasterQueryable()
+        {
+            return _dbContext.CashMasters;
+        }
         public async Task DeleteCashAsync(int cashId)
         {
             await _dbContext.CashMasters.Where(c=> c.Id == cashId).ExecuteDeleteAsync(); 
