@@ -36,5 +36,20 @@ namespace RupeeWise.Server.Commands
                 throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"AddCashAsync: Card with the '{cashRequest.Id}' cash ID doest exists");
             }
         }
+
+        public async Task<double> DeductCashAsync(CashRequest cashRequest)
+        {
+            CashMaster? cashMaster = await repository.GetTrackedCashMasterQueryable().Where(c => c.Id == cashRequest.Id).FirstOrDefaultAsync();
+            if (cashMaster != null)
+            {
+                cashMaster.Amount -= (double)cashRequest.Amount!;
+                await repository.SaveAsync();
+                return cashMaster.Amount;
+            }
+            else
+            {
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"AddCashAsync: Card with the '{cashRequest.Id}' cash ID doest exists");
+            }
+        }
     }
 }

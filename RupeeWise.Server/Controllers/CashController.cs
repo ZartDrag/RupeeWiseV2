@@ -41,5 +41,13 @@ namespace RupeeWise.Server.Controllers
             return Ok(updatedCash);
         }
 
+        [HttpPost]
+        [Route("DeductCash")]
+        public async Task<IActionResult> DeductCash(CashRequest cashRequest)
+        {
+            double updatedCash = await cashCommands.DeductCashAsync(cashRequest);
+            return Ok(updatedCash);
+        }
+
     }
 }
