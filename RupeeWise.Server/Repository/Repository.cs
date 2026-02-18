@@ -73,5 +73,9 @@ namespace RupeeWise.Server.Repository
             await _dbContext.CashMasters.AddAsync(cashInfo);
         }
 
+        public IQueryable<CashMaster> GetCashMasterQueryable()
+        {
+            return _dbContext.CashMasters.AsNoTracking();
+        }
     }
 }
