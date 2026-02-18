@@ -20,8 +20,10 @@ namespace RupeeWise.Server.Commands
             }
             else
             {
-                card.Name = cardInfo.Name ?? string.Empty;
-                card.Limit = cardInfo.Limit ?? 0;
+                card.Name = cardInfo.Name;
+                card.Limit = (double)cardInfo.Limit!;
+                card.BillingCycle = (int)cardInfo.BillingCycle!;
+                card.AvailableLimit = cardInfo.AvailableLimit ?? (double)cardInfo.Limit!;
                 await repository.SaveAsync();
                 logger.LogDebug("AddUpdateCardInfoAsync saved changes for CardId {CardId}", cardInfo.CardNumber);
             }
