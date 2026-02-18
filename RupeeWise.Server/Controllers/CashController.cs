@@ -25,5 +25,12 @@ namespace RupeeWise.Server.Controllers
             return Ok(cashInfos);
         }
 
+        [HttpDelete]
+        [Route("DeleteCashInfo")]
+        public async Task<IActionResult> DeleteCashInfo([FromQuery] int cashId)
+        {
+            await cashCommands.DeleteCashInfoAsync(cashId);
+            return Ok();
+        }
     }
 }

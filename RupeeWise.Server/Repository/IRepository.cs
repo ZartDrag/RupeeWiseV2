@@ -31,5 +31,6 @@ namespace RupeeWise.Server.Repository
 
         Task InsertCashAsync(CashMaster cashInfo);
         IQueryable<CashMaster> GetCashMasterQueryable();
+        Task DeleteCashAsync(int cashId);
     }
 }

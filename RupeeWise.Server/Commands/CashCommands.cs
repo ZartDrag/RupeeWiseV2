@@ -13,5 +13,10 @@ namespace RupeeWise.Server.Commands
             await repository.InsertCashAsync(newCash);
             await repository.SaveAsync();
         }
+
+        public async Task DeleteCashInfoAsync(int cashId)
+        {
+            await repository.DeleteCashAsync(cashId);
+        }
     }
 }

@@ -77,5 +77,9 @@ namespace RupeeWise.Server.Repository
         {
             return _dbContext.CashMasters.AsNoTracking();
         }
+        public async Task DeleteCashAsync(int cashId)
+        {
+            await _dbContext.CashMasters.Where(c=> c.Id == cashId).ExecuteDeleteAsync(); 
+        }
     }
 }
