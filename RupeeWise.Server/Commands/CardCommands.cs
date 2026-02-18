@@ -70,7 +70,20 @@ namespace RupeeWise.Server.Commands
             }
         }
 
-
+        public async Task<double> ConsumeCardLimitAsync(CardRepayRequest cardRepayRequest)
+        {
+            CardMaster? card = await repository.GetTrackedCardMasterQueryable().Where(c => c.CardNumber == cardRepayRequest.CardNumber).FirstOrDefaultAsync();
+            if (card != null)
+            {
+                card.AvailableLimit -= (double)cardRepayRequest.RepaymentAmount!;
+                await repository.SaveAsync();
+                return card.AvailableLimit;
+            }
+            else
+            {
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"CardRepaymentAsync: Card with the '{cardRepayRequest.CardNumber}' cardNumber doest exists");
+            }
+        }
 
         private async Task<bool> IsCardDuplicate(string name)
         {
