@@ -7,11 +7,12 @@ namespace RupeeWise.Server.Commands
 {
     public class CashCommands(IRepository repository) : ICashCommands
     {
-        public async Task AddCashAsync(CashInfo cashInfo)
+        public async Task<int> AddCashInfoAsync(CashInfo cashInfo)
         {
             CashMaster newCash = new CashMaster(cashInfo);
-            await repository.InsertCashAsync(newCash);
+            await repository.InsertCashInfoAsync(newCash);
             await repository.SaveAsync();
+            return newCash.Id;
         }
 
         public async Task DeleteCashInfoAsync(int cashId)

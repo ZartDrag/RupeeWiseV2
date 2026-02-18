@@ -10,11 +10,11 @@ namespace RupeeWise.Server.Controllers
     public class CashController(ICashCommands cashCommands, ICashQueries cashQueries) : Controller
     {
         [HttpPost]
-        [Route("AddCash")]
-        public async Task<IActionResult> AddCash([FromBody] CashInfo cashInfo)
+        [Route("AddCashInfo")]
+        public async Task<IActionResult> AddCashInfo([FromBody] CashInfo cashInfo)
         {
-            await cashCommands.AddCashAsync(cashInfo);
-            return Ok();
+            int cashId = await cashCommands.AddCashInfoAsync(cashInfo);
+            return Ok(cashId);
         }
 
         [HttpGet]
@@ -32,5 +32,8 @@ namespace RupeeWise.Server.Controllers
             await cashCommands.DeleteCashInfoAsync(cashId);
             return Ok();
         }
+
+
+
     }
 }
