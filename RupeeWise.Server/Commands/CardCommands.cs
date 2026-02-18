@@ -3,6 +3,8 @@ using RupeeWise.Server.DAO;
 using RupeeWise.Server.DTO;
 using RupeeWise.Server.Interfaces;
 using RupeeWise.Server.Repository;
+using System.Dynamic;
+using static RupeeWise.Server.DTO.BankRequests;
 
 namespace RupeeWise.Server.Commands
 {
@@ -52,6 +54,23 @@ namespace RupeeWise.Server.Commands
             await repository.SaveAsync();
             logger.LogDebug("AddCardInfoAsync inserted new card with CardNumber {CardNumber}", newCard.CardNumber);
         }
+
+        public async Task<double> CardRepaymentAsync(CardRepayRequest cardRepayRequest)
+        {
+            CardMaster? card = await repository.GetTrackedCardMasterQueryable().Where(c => c.CardNumber == cardRepayRequest.CardNumber).FirstOrDefaultAsync();
+            if(card != null)
+            {
+                card.AvailableLimit += (double)cardRepayRequest.RepaymentAmount!;
+                await repository.SaveAsync();
+                return card.AvailableLimit;
+            }
+            else
+            {
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"CardRepaymentAsync: Card with the '{cardRepayRequest.CardNumber}' cardNumber doest exists");
+            }
+        }
+
+
 
         private async Task<bool> IsCardDuplicate(string name)
         {
