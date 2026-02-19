@@ -12,6 +12,8 @@ namespace RupeeWise.Server.DAO
             CardNumber = cardInfo.CardNumber!;
             Name = cardInfo.Name!;
             Limit = (double)cardInfo.Limit!;
+            BillingCycle = (int)cardInfo.BillingCycle!;
+            AvailableLimit = cardInfo.AvailableLimit ?? (double)cardInfo.Limit!;
         }
 
         [Key]
@@ -20,6 +22,9 @@ namespace RupeeWise.Server.DAO
         public string Name { get; set; } = string.Empty;
 
         public double Limit { get; set; }
+        public int BillingCycle { get; set; }
+        [Required]
+        public double AvailableLimit { get; set; }
 
     }
 }

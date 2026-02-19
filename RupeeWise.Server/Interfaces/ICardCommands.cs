@@ -7,5 +7,7 @@ namespace RupeeWise.Server.Interfaces
         Task AddUpdateCardInfoAsync(CardInfo cardInfo);
 
         Task DeleteCardInfoAsync(string cardNumber);
+        Task<double> CardRepaymentAsync(CardRepayRequest cardRepayRequest);
+        Task<double> ConsumeCardLimitAsync(CardRepayRequest cardRepayRequest);
     }
 }

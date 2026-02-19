@@ -47,5 +47,13 @@ namespace RupeeWise.Server.Controllers
             logger.LogInformation("DeleteCardInfo completed for CardNumber {CardNumber}", cardNumber);
             return Ok();
         }
+
+        [HttpPost]
+        [Route("CardRepayment")]
+        public async Task<IActionResult> CardRepayment(CardRepayRequest cardRepayRequest)
+        {
+            double newAvailableLimit = await cardCommands.CardRepaymentAsync(cardRepayRequest);
+            return Ok(newAvailableLimit);
+        }
     }
 }

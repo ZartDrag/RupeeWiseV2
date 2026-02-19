@@ -3,6 +3,8 @@ using RupeeWise.Server.DAO;
 using RupeeWise.Server.DTO;
 using RupeeWise.Server.Interfaces;
 using RupeeWise.Server.Repository;
+using System.Dynamic;
+using static RupeeWise.Server.DTO.BankRequests;
 
 namespace RupeeWise.Server.Commands
 {
@@ -20,8 +22,10 @@ namespace RupeeWise.Server.Commands
             }
             else
             {
-                card.Name = cardInfo.Name ?? string.Empty;
-                card.Limit = cardInfo.Limit ?? 0;
+                card.Name = cardInfo.Name;
+                card.Limit = (double)cardInfo.Limit!;
+                card.BillingCycle = (int)cardInfo.BillingCycle!;
+                card.AvailableLimit = cardInfo.AvailableLimit ?? (double)cardInfo.Limit!;
                 await repository.SaveAsync();
                 logger.LogDebug("AddUpdateCardInfoAsync saved changes for CardId {CardId}", cardInfo.CardNumber);
             }
@@ -49,6 +53,36 @@ namespace RupeeWise.Server.Commands
             await repository.InsertCardInfoAsync(newCard);
             await repository.SaveAsync();
             logger.LogDebug("AddCardInfoAsync inserted new card with CardNumber {CardNumber}", newCard.CardNumber);
+        }
+
+        public async Task<double> CardRepaymentAsync(CardRepayRequest cardRepayRequest)
+        {
+            CardMaster? card = await repository.GetTrackedCardMasterQueryable().Where(c => c.CardNumber == cardRepayRequest.CardNumber).FirstOrDefaultAsync();
+            if(card != null)
+            {
+                card.AvailableLimit += (double)cardRepayRequest.RepaymentAmount!;
+                await repository.SaveAsync();
+                return card.AvailableLimit;
+            }
+            else
+            {
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"CardRepaymentAsync: Card with the '{cardRepayRequest.CardNumber}' cardNumber doest exists");
+            }
+        }
+
+        public async Task<double> ConsumeCardLimitAsync(CardRepayRequest cardRepayRequest)
+        {
+            CardMaster? card = await repository.GetTrackedCardMasterQueryable().Where(c => c.CardNumber == cardRepayRequest.CardNumber).FirstOrDefaultAsync();
+            if (card != null)
+            {
+                card.AvailableLimit -= (double)cardRepayRequest.RepaymentAmount!;
+                await repository.SaveAsync();
+                return card.AvailableLimit;
+            }
+            else
+            {
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"CardRepaymentAsync: Card with the '{cardRepayRequest.CardNumber}' cardNumber doest exists");
+            }
         }
 
         private async Task<bool> IsCardDuplicate(string name)

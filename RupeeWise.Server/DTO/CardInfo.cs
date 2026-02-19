@@ -12,6 +12,8 @@ namespace RupeeWise.Server.DTO
             CardNumber = cardMaster.CardNumber;
             Name = cardMaster.Name;
             Limit = cardMaster.Limit;
+            BillingCycle = cardMaster.BillingCycle;
+            AvailableLimit = cardMaster.AvailableLimit;
         }
         [Required]
         public string? CardNumber { get; set; }
@@ -21,5 +23,8 @@ namespace RupeeWise.Server.DTO
 
         [Required]
         public double? Limit { get; set; }
+        [Required]
+        public int? BillingCycle { get; set; }
+        public double? AvailableLimit { get; set; }
     }
 }

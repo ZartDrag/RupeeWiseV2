@@ -10,5 +10,6 @@ namespace RupeeWise.Server
         public DbSet<CardMaster> CardMasters { get; set; }
         public DbSet<BankMaster> BankMasters { get; set; }
         public DbSet<ExpenseGroupMaster> ExpenseGroupMasters { get; set; }
+        public DbSet<CashMaster> CashMasters { get; set; }
     }
 }

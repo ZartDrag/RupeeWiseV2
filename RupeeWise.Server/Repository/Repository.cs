@@ -10,6 +10,7 @@ namespace RupeeWise.Server.Repository
             return _dbContext.SaveChangesAsync();
         }
 
+        //Card
         public IQueryable<CardMaster> GetCardMasterQueryable()
         {
             return _dbContext.CardMasters.AsNoTracking();
@@ -30,6 +31,7 @@ namespace RupeeWise.Server.Repository
             await _dbContext.CardMasters.AddAsync(cardInfo);
         }
 
+        //Bank
         public IQueryable<BankMaster> GetBankMasterQueryable()
         {
             return _dbContext.BankMasters.AsNoTracking();
@@ -48,6 +50,8 @@ namespace RupeeWise.Server.Repository
         {
             await _dbContext.BankMasters.Where(b => b.AccountNumber == accountNumber).ExecuteDeleteAsync();
         }
+
+        //ExpenseGroup
         public IQueryable<ExpenseGroupMaster> GetTrackedExpenseGroupMasterQueryable()
         {
             return _dbContext.ExpenseGroupMasters;
@@ -68,5 +72,23 @@ namespace RupeeWise.Server.Repository
             await _dbContext.ExpenseGroupMasters.Where(e => e.Name == expenseGroupName).ExecuteDeleteAsync();
         }
 
+        //Cash
+        public async Task InsertCashInfoAsync(CashMaster cashInfo)
+        {
+            await _dbContext.CashMasters.AddAsync(cashInfo);
+        }
+
+        public IQueryable<CashMaster> GetCashMasterQueryable()
+        {
+            return _dbContext.CashMasters.AsNoTracking();
+        }
+        public IQueryable<CashMaster> GetTrackedCashMasterQueryable()
+        {
+            return _dbContext.CashMasters;
+        }
+        public async Task DeleteCashAsync(int cashId)
+        {
+            await _dbContext.CashMasters.Where(c=> c.Id == cashId).ExecuteDeleteAsync(); 
+        }
     }
 }

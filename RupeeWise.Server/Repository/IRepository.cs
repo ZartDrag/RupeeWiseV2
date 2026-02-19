@@ -29,5 +29,9 @@ namespace RupeeWise.Server.Repository
         IQueryable<ExpenseGroupMaster> GetExpenseGroupMasterQueryable();
         Task DeleteExpenseGroupAsync(string expenseGroupName);
 
+        Task InsertCashInfoAsync(CashMaster cashInfo);
+        IQueryable<CashMaster> GetCashMasterQueryable();
+        IQueryable<CashMaster> GetTrackedCashMasterQueryable();
+        Task DeleteCashAsync(int cashId);
     }
 }
