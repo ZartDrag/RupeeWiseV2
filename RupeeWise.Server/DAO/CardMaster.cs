@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace RupeeWise.Server.DAO
 {
-    public class CardMaster
+    public class CardMaster : PaymentMaster
     {
         public CardMaster() { }
 
@@ -16,7 +16,6 @@ namespace RupeeWise.Server.DAO
             AvailableLimit = cardInfo.AvailableLimit ?? (double)cardInfo.Limit!;
         }
 
-        [Key]
         public string CardNumber { get; set; } = string.Empty;
 
         public string Name { get; set; } = string.Empty;

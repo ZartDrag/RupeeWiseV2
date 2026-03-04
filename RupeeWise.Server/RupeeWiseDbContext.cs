@@ -11,5 +11,14 @@ namespace RupeeWise.Server
         public DbSet<BankMaster> BankMasters { get; set; }
         public DbSet<ExpenseGroupMaster> ExpenseGroupMasters { get; set; }
         public DbSet<CashMaster> CashMasters { get; set; }
+        public DbSet<PaymentMaster> PaymentMasters { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<PaymentMaster>().ToTable("PaymentMasters");
+            modelBuilder.Entity<BankMaster>().ToTable("BankMasters");
+            modelBuilder.Entity<CardMaster>().ToTable("CardMasters");
+            modelBuilder.Entity<CashMaster>().ToTable("CashMasters");
+        }
     }
 }

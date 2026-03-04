@@ -22,62 +22,6 @@ namespace RupeeWise.Server.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("RupeeWise.Server.DAO.BankMaster", b =>
-                {
-                    b.Property<string>("AccountNumber")
-                        .HasColumnType("text");
-
-                    b.Property<double>("Balance")
-                        .HasColumnType("double precision");
-
-                    b.Property<string>("BankName")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("AccountNumber");
-
-                    b.ToTable("BankMasters");
-                });
-
-            modelBuilder.Entity("RupeeWise.Server.DAO.CardMaster", b =>
-                {
-                    b.Property<string>("CardNumber")
-                        .HasColumnType("text");
-
-                    b.Property<double>("AvailableLimit")
-                        .HasColumnType("double precision");
-
-                    b.Property<int>("BillingCycle")
-                        .HasColumnType("integer");
-
-                    b.Property<double>("Limit")
-                        .HasColumnType("double precision");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("CardNumber");
-
-                    b.ToTable("CardMasters");
-                });
-
-            modelBuilder.Entity("RupeeWise.Server.DAO.CashMaster", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<double>("Amount")
-                        .HasColumnType("double precision");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("CashMasters");
-                });
-
             modelBuilder.Entity("RupeeWise.Server.DAO.ExpenseGroupMaster", b =>
                 {
                     b.Property<int>("Id")
@@ -100,6 +44,100 @@ namespace RupeeWise.Server.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("ExpenseGroupMasters");
+                });
+
+            modelBuilder.Entity("RupeeWise.Server.DAO.PaymentMaster", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PaymentMasters", (string)null);
+
+                    b.UseTptMappingStrategy();
+                });
+
+            modelBuilder.Entity("RupeeWise.Server.DAO.BankMaster", b =>
+                {
+                    b.HasBaseType("RupeeWise.Server.DAO.PaymentMaster");
+
+                    b.Property<string>("AccountNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<double>("Balance")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("BankName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.ToTable("BankMasters", (string)null);
+                });
+
+            modelBuilder.Entity("RupeeWise.Server.DAO.CardMaster", b =>
+                {
+                    b.HasBaseType("RupeeWise.Server.DAO.PaymentMaster");
+
+                    b.Property<double>("AvailableLimit")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("BillingCycle")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CardNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<double>("Limit")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.ToTable("CardMasters", (string)null);
+                });
+
+            modelBuilder.Entity("RupeeWise.Server.DAO.CashMaster", b =>
+                {
+                    b.HasBaseType("RupeeWise.Server.DAO.PaymentMaster");
+
+                    b.Property<double>("Amount")
+                        .HasColumnType("double precision");
+
+                    b.ToTable("CashMasters", (string)null);
+                });
+
+            modelBuilder.Entity("RupeeWise.Server.DAO.BankMaster", b =>
+                {
+                    b.HasOne("RupeeWise.Server.DAO.PaymentMaster", null)
+                        .WithOne()
+                        .HasForeignKey("RupeeWise.Server.DAO.BankMaster", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RupeeWise.Server.DAO.CardMaster", b =>
+                {
+                    b.HasOne("RupeeWise.Server.DAO.PaymentMaster", null)
+                        .WithOne()
+                        .HasForeignKey("RupeeWise.Server.DAO.CardMaster", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("RupeeWise.Server.DAO.CashMaster", b =>
+                {
+                    b.HasOne("RupeeWise.Server.DAO.PaymentMaster", null)
+                        .WithOne()
+                        .HasForeignKey("RupeeWise.Server.DAO.CashMaster", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }
