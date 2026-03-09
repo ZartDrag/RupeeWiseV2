@@ -46,6 +46,46 @@ namespace RupeeWise.Server.Migrations
                     b.ToTable("ExpenseGroupMasters");
                 });
 
+            modelBuilder.Entity("RupeeWise.Server.DAO.ExpenseMaster", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("ExpenseGroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("PaymentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PaymentMethod")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpenseGroupId");
+
+                    b.HasIndex("PaymentId");
+
+                    b.ToTable("ExpenseMaster");
+                });
+
             modelBuilder.Entity("RupeeWise.Server.DAO.PaymentMaster", b =>
                 {
                     b.Property<int>("Id")
@@ -111,6 +151,25 @@ namespace RupeeWise.Server.Migrations
                         .HasColumnType("double precision");
 
                     b.ToTable("CashMasters", (string)null);
+                });
+
+            modelBuilder.Entity("RupeeWise.Server.DAO.ExpenseMaster", b =>
+                {
+                    b.HasOne("RupeeWise.Server.DAO.ExpenseGroupMaster", "ExpenseGroup")
+                        .WithMany()
+                        .HasForeignKey("ExpenseGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RupeeWise.Server.DAO.PaymentMaster", "Payment")
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ExpenseGroup");
+
+                    b.Navigation("Payment");
                 });
 
             modelBuilder.Entity("RupeeWise.Server.DAO.BankMaster", b =>
