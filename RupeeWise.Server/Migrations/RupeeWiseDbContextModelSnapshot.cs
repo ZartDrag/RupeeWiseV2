@@ -83,7 +83,7 @@ namespace RupeeWise.Server.Migrations
 
                     b.HasIndex("PaymentId");
 
-                    b.ToTable("ExpenseMaster");
+                    b.ToTable("ExpenseMasters");
                 });
 
             modelBuilder.Entity("RupeeWise.Server.DAO.PaymentMaster", b =>
