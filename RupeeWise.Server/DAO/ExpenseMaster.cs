@@ -10,7 +10,7 @@ namespace RupeeWise.Server.DAO
             Name = expenseInfo.Name;
             Amount = (int)expenseInfo.Amount!;
             Date = (DateOnly)expenseInfo.Date!;
-            Action = expenseInfo.Action;
+            ExpenseAction = (ExpenseAction)expenseInfo.ExpenseAction!;
             PaymentMethod = (PaymentMethod)expenseInfo.PaymentMethod!;
             PaymentId = (int)expenseInfo.PaymentId!;
             ExpenseGroupId = (int)expenseInfo.ExpenseGroupId!;
@@ -19,7 +19,7 @@ namespace RupeeWise.Server.DAO
         public string Name { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public DateOnly Date { get; set; }
-        public string Action { get; set; } = string.Empty;
+        public ExpenseAction ExpenseAction { get; set; }
         public PaymentMethod PaymentMethod { get; set; }
         public int PaymentId { get; set; }
         public PaymentMaster? Payment { get; set; }
@@ -33,5 +33,11 @@ namespace RupeeWise.Server.DAO
         Card = 1,
         Bank = 2,
         Cash = 3
+    }
+
+    public enum ExpenseAction
+    {
+        credit = 1,
+        debit = 2
     }
 }

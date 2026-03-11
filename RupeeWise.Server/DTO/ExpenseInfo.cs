@@ -12,7 +12,7 @@ namespace RupeeWise.Server.DTO
         [Required]
         public DateOnly? Date { get; set; }
         [Required]
-        public string Action { get; set; } = string.Empty;
+        public ExpenseAction? ExpenseAction { get; set; } 
         [Required]
         public PaymentMethod? PaymentMethod { get; set; }
         [Required]

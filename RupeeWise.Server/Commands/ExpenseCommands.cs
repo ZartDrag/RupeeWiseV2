@@ -13,7 +13,7 @@ namespace RupeeWise.Server.Commands
             await repository.InsertExpenseInfoAsync(newExpense);
             if (expenseInfo.PaymentMethod == PaymentMethod.Card)
             {
-                if(expenseInfo.Action == "credit")
+                if(expenseInfo.ExpenseAction == ExpenseAction.credit)
                 {
                     await cardCommands.CardRepaymentAsync((int)expenseInfo.PaymentId!, (double)expenseInfo.Amount!);
                 }

@@ -54,15 +54,14 @@ namespace RupeeWise.Server.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Action")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<decimal>("Amount")
                         .HasColumnType("numeric");
 
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date");
+
+                    b.Property<int>("ExpenseAction")
+                        .HasColumnType("integer");
 
                     b.Property<int>("ExpenseGroupId")
                         .HasColumnType("integer");
