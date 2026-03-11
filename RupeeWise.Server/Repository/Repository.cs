@@ -90,5 +90,10 @@ namespace RupeeWise.Server.Repository
         {
             await _dbContext.CashMasters.Where(c=> c.Id == cashId).ExecuteDeleteAsync(); 
         }
+
+        public async Task InsertExpenseInfoAsync(ExpenseMaster expenseMaster)
+        {
+            await _dbContext.ExpenseMasters.AddAsync(expenseMaster);
+        }
     }
 }

@@ -1,8 +1,20 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using RupeeWise.Server.DTO;
+using System.ComponentModel.DataAnnotations;
 namespace RupeeWise.Server.DAO
 {
     public class ExpenseMaster
     {
+        public ExpenseMaster() { }
+        public ExpenseMaster(ExpenseInfo expenseInfo)
+        {
+            Name = expenseInfo.Name;
+            Amount = (int)expenseInfo.Amount!;
+            Date = (DateOnly)expenseInfo.Date!;
+            Action = expenseInfo.Action;
+            PaymentMethod = (PaymentMethod)expenseInfo.PaymentMethod!;
+            PaymentId = (int)expenseInfo.PaymentId!;
+            ExpenseGroupId = (int)expenseInfo.ExpenseGroupId!;
+        }
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public decimal Amount { get; set; }

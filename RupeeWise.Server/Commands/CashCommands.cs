@@ -48,7 +48,7 @@ namespace RupeeWise.Server.Commands
             }
             else
             {
-                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"AddCashAsync: Card with the '{cashRequest.Id}' cash ID doest exists");
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"DeductCashAsync: Card with the '{cashRequest.Id}' cash ID doest exists");
             }
         }
     }
