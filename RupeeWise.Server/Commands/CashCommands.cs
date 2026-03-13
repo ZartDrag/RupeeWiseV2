@@ -22,13 +22,16 @@ namespace RupeeWise.Server.Commands
             await repository.DeleteCashAsync(cashId);
         }
 
-        public async Task<double> AddCashAsync(CashRequest cashRequest)
+        public async Task<double> AddCashAsync(CashRequest cashRequest, bool saveChanges = true)
         {
             CashMaster? cashMaster = await repository.GetTrackedCashMasterQueryable().Where(c => c.Id == cashRequest.Id).FirstOrDefaultAsync();
             if(cashMaster != null)
             {
                 cashMaster.Amount += (double)cashRequest.Amount!;
-                await repository.SaveAsync();
+                if(saveChanges)
+                {
+                    await repository.SaveAsync();
+                }
                 return cashMaster.Amount;
             }
             else
@@ -37,13 +40,16 @@ namespace RupeeWise.Server.Commands
             }
         }
 
-        public async Task<double> DeductCashAsync(CashRequest cashRequest)
+        public async Task<double> DeductCashAsync(CashRequest cashRequest, bool saveChanges = true)
         {
             CashMaster? cashMaster = await repository.GetTrackedCashMasterQueryable().Where(c => c.Id == cashRequest.Id).FirstOrDefaultAsync();
             if (cashMaster != null)
             {
                 cashMaster.Amount -= (double)cashRequest.Amount!;
-                await repository.SaveAsync();
+                if (saveChanges)
+                {
+                    await repository.SaveAsync();
+                }
                 return cashMaster.Amount;
             }
             else

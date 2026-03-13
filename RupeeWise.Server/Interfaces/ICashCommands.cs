@@ -6,7 +6,7 @@ namespace RupeeWise.Server.Interfaces
     {
         Task<int> AddCashInfoAsync(CashInfo cashInfo);
         Task DeleteCashInfoAsync(int cashId);
-        Task<double> AddCashAsync(CashRequest cashRequest);
-        Task<double> DeductCashAsync(CashRequest cashRequest);
+        Task<double> AddCashAsync(CashRequest cashRequest, bool saveChanges = true);
+        Task<double> DeductCashAsync(CashRequest cashRequest, bool saveChanges = true);
     }
 }
