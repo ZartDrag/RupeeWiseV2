@@ -11,18 +11,14 @@ namespace RupeeWise.Server.Commands
         {
             ExpenseMaster newExpense = new ExpenseMaster(expenseInfo);
             await repository.InsertExpenseInfoAsync(newExpense);
-            if (expenseInfo.PaymentMethod == PaymentMethod.Card)
+            
+            await (expenseInfo.PaymentMethod switch
             {
-                await HandleCardExpense(expenseInfo);
-            }
-            else if(expenseInfo.PaymentMethod == PaymentMethod.Bank)
-            {
-                await HandleBankExpense(expenseInfo);
-            }
-            else
-            {
-                await HandleCashExpense(expenseInfo);
-            }
+                PaymentMethod.Card => HandleCardExpense(expenseInfo),
+                PaymentMethod.Bank => HandleBankExpense(expenseInfo),
+                _ => HandleCashExpense(expenseInfo)
+            });
+
             await repository.SaveAsync();
             return newExpense.Id;
         }
