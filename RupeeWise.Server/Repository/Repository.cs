@@ -95,5 +95,11 @@ namespace RupeeWise.Server.Repository
         {
             await _dbContext.ExpenseMasters.AddAsync(expenseMaster);
         }
+
+        //Expense
+        public IQueryable<ExpenseMaster> GetExpenseMasterQueryable()
+        {
+            return _dbContext.ExpenseMasters.AsNoTracking();
+        }
     }
 }

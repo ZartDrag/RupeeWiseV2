@@ -1,10 +1,18 @@
-﻿using RupeeWise.Server.DAO;
+﻿using Microsoft.EntityFrameworkCore;
+using RupeeWise.Server.DAO;
+using RupeeWise.Server.DTO;
 using RupeeWise.Server.Interfaces;
+using RupeeWise.Server.Repository;
 
 namespace RupeeWise.Server.Queries
 {
-    public class ExpenseQueries : IExpenseQueries
+    public class ExpenseQueries(IRepository repository) : IExpenseQueries
     {
+        public async Task<List<ExpenseResponse>> GetAllExpensesInfoAsync()
+        {
+            List<ExpenseResponse> expenseInfo = await repository.GetExpenseMasterQueryable().Include(e => e.ExpenseGroup).Include(e => e.Payment).Select(e => new ExpenseResponse(e)).ToListAsync();
+            return expenseInfo;
+        }
         public Dictionary<string, int> GetPaymentMethodTypes()
         {
             Dictionary<string, int> paymentMethods = Enum.GetValues<PaymentMethod>().ToDictionary(e => e.ToString(), e => (int)e);

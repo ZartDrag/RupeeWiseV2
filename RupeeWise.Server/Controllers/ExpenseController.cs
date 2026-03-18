@@ -17,6 +17,40 @@ namespace RupeeWise.Server.Controllers
         }
 
         [HttpGet]
+        [Route("GetAllExpensesInfo")]
+        public async Task<IActionResult> GetAllExpensesInfo()
+        {
+            List<ExpenseResponse> expenses = await expenseQueries.GetAllExpensesInfoAsync();
+            return Ok(expenses);
+
+            //var info = await _dbContext.ExpenseMasters.ToListAsync();
+            //var info = await _dbContext.ExpenseMasters.Where(e => e.Id == 7).Include(e => e.ExpenseGroup).Include(e => e.Payment).FirstOrDefaultAsync();
+
+            //return Ok(info);
+
+            //return Ok(new
+            //{
+            //    info.Name,
+            //    info.Payment
+            //});
+
+            // .........returns payment derived object 
+            //return Ok(info.Payment);
+
+
+            //var info = await _dbContext.ExpenseMasters.Where(e => e.Id == 7)
+            //.Select(e => new
+            //{
+            //    e.Id,
+            //    e.Name,
+            //    e.ExpenseAction,
+            //    Payment = (object)e.Payment,
+            //    e.ExpenseGroup
+            //})
+            //.FirstOrDefaultAsync();
+        }
+
+        [HttpGet]
         [Route("GetPaymentMethods")]
         public IActionResult GetPaymentMethods()
         {

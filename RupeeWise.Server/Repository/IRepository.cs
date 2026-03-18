@@ -43,5 +43,6 @@ namespace RupeeWise.Server.Repository
 
         //Expense
         Task InsertExpenseInfoAsync(ExpenseMaster expenseMaster);
+        IQueryable<ExpenseMaster> GetExpenseMasterQueryable();
     }
 }
