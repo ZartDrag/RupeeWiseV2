@@ -59,6 +59,14 @@ namespace RupeeWise.Server.Controllers
         }
 
         [HttpGet]
+        [Route("GetCardExpensesInfo")]
+        public async Task<IActionResult> GetCardExpensesInfo()
+        {
+            List<ExpenseResponse> cardExpenses = await expenseQueries.GetCardExpensesInfoAsync();
+            return Ok(cardExpenses);
+        }
+
+        [HttpGet]
         [Route("GetPaymentMethods")]
         public IActionResult GetPaymentMethods()
         {

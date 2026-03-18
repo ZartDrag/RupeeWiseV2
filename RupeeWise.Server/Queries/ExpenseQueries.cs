@@ -19,6 +19,11 @@ namespace RupeeWise.Server.Queries
             List<ExpenseResponse> expenseInfo = await repository.GetExpenseMasterQueryable().Where(e => e.PaymentMethod == PaymentMethod.Bank).Include(e => e.ExpenseGroup).Include(e => e.Payment).Select(e => new ExpenseResponse(e)).ToListAsync();
             return expenseInfo;
         }
+        public async Task<List<ExpenseResponse>> GetCardExpensesInfoAsync()
+        {
+            List<ExpenseResponse> expenseInfo = await repository.GetExpenseMasterQueryable().Where(e => e.PaymentMethod == PaymentMethod.Card).Include(e => e.ExpenseGroup).Include(e => e.Payment).Select(e => new ExpenseResponse(e)).ToListAsync();
+            return expenseInfo;
+        }
         public Dictionary<string, int> GetPaymentMethodTypes()
         {
             Dictionary<string, int> paymentMethods = Enum.GetValues<PaymentMethod>().ToDictionary(e => e.ToString(), e => (int)e);
