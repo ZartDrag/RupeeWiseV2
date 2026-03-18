@@ -13,18 +13,16 @@ namespace RupeeWise.Server.DTO
             Amount = expenseMaster.Amount;
             Date = expenseMaster.Date;
             ExpenseAction = expenseMaster.ExpenseAction;
-            PaymentId = expenseMaster.PaymentId;
+            PaymentMethod = expenseMaster.PaymentMethod;
             Payment = expenseMaster.Payment;
-            ExpenseGroupId = expenseMaster.ExpenseGroupId;
             ExpenseGroup = expenseMaster.ExpenseGroup;
         }
         public string Name { get; set; } = string.Empty;
         public decimal? Amount { get; set; }
         public DateOnly? Date { get; set; }
         public ExpenseAction? ExpenseAction { get; set; }
-        public int? PaymentId { get; set; }
+        public PaymentMethod? PaymentMethod { get; set; }
         public object? Payment { get; set; }
-        public int? ExpenseGroupId { get; set; }
         public ExpenseGroupMaster? ExpenseGroup { get; set; }
     }
 }
