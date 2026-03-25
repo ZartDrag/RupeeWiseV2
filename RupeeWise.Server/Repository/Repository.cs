@@ -91,15 +91,29 @@ namespace RupeeWise.Server.Repository
             await _dbContext.CashMasters.Where(c=> c.Id == cashId).ExecuteDeleteAsync(); 
         }
 
+        //Expense
         public async Task InsertExpenseInfoAsync(ExpenseMaster expenseMaster)
         {
             await _dbContext.ExpenseMasters.AddAsync(expenseMaster);
         }
 
-        //Expense
         public IQueryable<ExpenseMaster> GetExpenseMasterQueryable()
         {
             return _dbContext.ExpenseMasters.AsNoTracking();
+        }
+
+        public IQueryable<ExpenseMaster> GetTrackedExpenseMasterQueryable()
+        {
+            return _dbContext.ExpenseMasters;
+        }
+        public async Task DeleteExpenseAsync(int expenseId)
+        {
+            await _dbContext.ExpenseMasters.Where(e => e.Id == expenseId).ExecuteDeleteAsync();
+        }
+
+        public void RemoveExpense(ExpenseMaster expense)
+        {
+            _dbContext.ExpenseMasters.Remove(expense);
         }
     }
 }

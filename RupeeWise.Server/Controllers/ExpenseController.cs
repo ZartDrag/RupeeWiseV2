@@ -74,6 +74,14 @@ namespace RupeeWise.Server.Controllers
             return Ok(cashExpenses);
         }
 
+        [HttpDelete]
+        [Route("DeleteExpenseInfo")]
+        public async Task<IActionResult> DeleteExpenseInfo([FromQuery] int expenseId, bool updateAmount)
+        {
+            await expenseCommands.DeleteExpenseInfoAsync(expenseId, updateAmount);
+            return Ok();
+        }
+
         [HttpGet]
         [Route("GetPaymentMethods")]
         public IActionResult GetPaymentMethods()

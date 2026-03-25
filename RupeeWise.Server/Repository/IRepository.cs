@@ -1,4 +1,5 @@
-﻿using RupeeWise.Server.DAO;
+﻿using Microsoft.EntityFrameworkCore;
+using RupeeWise.Server.DAO;
 
 namespace RupeeWise.Server.Repository
 {
@@ -44,5 +45,8 @@ namespace RupeeWise.Server.Repository
         //Expense
         Task InsertExpenseInfoAsync(ExpenseMaster expenseMaster);
         IQueryable<ExpenseMaster> GetExpenseMasterQueryable();
+        IQueryable<ExpenseMaster> GetTrackedExpenseMasterQueryable();
+        void RemoveExpense(ExpenseMaster expense);
+        Task DeleteExpenseAsync(int expenseId);
     }
 }
