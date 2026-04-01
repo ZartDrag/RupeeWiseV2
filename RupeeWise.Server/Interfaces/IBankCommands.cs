@@ -8,8 +8,9 @@ namespace RupeeWise.Server.Interfaces
     {
         Task AddUpdateBankInfoAsync(BankInfo bankInfo);
         Task<double> DepositBankAmountAsync(AccountAmountRequest accountAmountRequest);
-
+        Task<double> DepositBankAmountAsync(int paymentId, double amount);
         Task<double> WithdrawBankAmountAsync(AccountAmountRequest accountAmountRequest);
+        Task<double> WithdrawBankAmountAsync(int paymentId, double amount);
 
         Task<Dictionary<string, double>> TransferBankAmountAsync(TransferRequest transferRequest);
 

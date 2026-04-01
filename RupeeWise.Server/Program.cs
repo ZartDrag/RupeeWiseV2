@@ -33,6 +33,8 @@ builder.Services.AddScoped<IExpenseGroupCommands, ExpenseGroupCommands>();
 builder.Services.AddScoped<IExpenseGroupQueries, ExpenseGroupQueries>();
 builder.Services.AddScoped<ICashCommands, CashCommands>();
 builder.Services.AddScoped<ICashQueries, CashQueries>();
+builder.Services.AddScoped<IExpenseCommands, ExpenseCommands>();
+builder.Services.AddScoped<IExpenseQueries, ExpenseQueries>();
 builder.Services.AddScoped<IRepository, Repository>();
 
 

@@ -70,6 +70,20 @@ namespace RupeeWise.Server.Commands
             }
         }
 
+        public async Task<double> CardRepaymentAsync(int paymentId, double amount)
+        {
+            CardMaster? card = await repository.GetTrackedCardMasterQueryable().Where(c => c.Id == paymentId).FirstOrDefaultAsync();
+            if (card != null)
+            {
+                card.AvailableLimit += amount;
+                return card.AvailableLimit;
+            }
+            else
+            {
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"CardRepaymentAsync: Card with the '{paymentId}' paymentId doest exists");
+            }
+        }
+
         public async Task<double> ConsumeCardLimitAsync(CardRepayRequest cardRepayRequest)
         {
             CardMaster? card = await repository.GetTrackedCardMasterQueryable().Where(c => c.CardNumber == cardRepayRequest.CardNumber).FirstOrDefaultAsync();
@@ -81,7 +95,21 @@ namespace RupeeWise.Server.Commands
             }
             else
             {
-                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"CardRepaymentAsync: Card with the '{cardRepayRequest.CardNumber}' cardNumber doest exists");
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"ConsumeCardLimitAsync: Card with the '{cardRepayRequest.CardNumber}' cardNumber doest exists");
+            }
+        }
+
+        public async Task<double> ConsumeCardLimitAsync(int paymentId, double amount)
+        {
+            CardMaster? card = await repository.GetTrackedCardMasterQueryable().Where(c => c.Id == paymentId).FirstOrDefaultAsync();
+            if (card != null)
+            {
+                card.AvailableLimit -= amount;
+                return card.AvailableLimit;
+            }
+            else
+            {
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"ConsumeCardLimitAsync: Card with the '{paymentId}' paymentId doest exists");
             }
         }
 

@@ -47,6 +47,22 @@ namespace RupeeWise.Server.Commands
             }
         }
 
+        public async Task<double> DepositBankAmountAsync(int paymentId, double amount)
+        {
+            logger.LogDebug("DepositBankAmountAsync called with {amount} for {paymentId}", amount, paymentId);
+            BankMaster? bank = await repository.GetTrackedBankMasterQueryable().Where(b => b.Id == paymentId).FirstOrDefaultAsync();
+            if (bank != null)
+            {
+                bank.Balance += amount;
+                logger.LogDebug("DepositBankAmountAsync updated balance {balance} for paymentId {paymentId}", bank.Balance, paymentId);
+                return bank.Balance;
+            }
+            else
+            {
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"DepositBankAmountAsync: Bank with the '{paymentId}' paymentId doest exists");
+            }
+        }
+
         public async Task<double> WithdrawBankAmountAsync(AccountAmountRequest accountAmountRequest)
         {
             logger.LogDebug("WithdrawBankAmountAsync called with {amount} for {AccountNumber}", accountAmountRequest.Amount, accountAmountRequest.AccountNumber);
@@ -61,6 +77,22 @@ namespace RupeeWise.Server.Commands
             else
             {
                 throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"WithdrawBankAmountAsync: Bank with the accountNumber '{accountAmountRequest.AccountNumber}' doest exists");
+            }
+        }
+
+        public async Task<double> WithdrawBankAmountAsync(int paymentId, double amount)
+        {
+            logger.LogDebug("WithdrawBankAmountAsync called with {amount} for {paymentId}", amount, paymentId);
+            BankMaster? bank = await repository.GetTrackedBankMasterQueryable().Where(b => b.Id == paymentId).FirstOrDefaultAsync();
+            if (bank != null)
+            {
+                bank.Balance -= amount;
+                logger.LogDebug("WithdrawBankAmountAsync updated balance {balance} for paymentId {paymentId}", bank.Balance, paymentId);
+                return bank.Balance;
+            }
+            else
+            {
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"WithdrawBankAmountAsync: Bank with the paymentId '{paymentId}' doest exists");
             }
         }
 
