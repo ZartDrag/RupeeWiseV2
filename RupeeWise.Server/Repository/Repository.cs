@@ -31,6 +31,11 @@ namespace RupeeWise.Server.Repository
             await _dbContext.CardMasters.AddAsync(cardInfo);
         }
 
+        public void RemoveCard(CardMaster card)
+        {
+            _dbContext.CardMasters.Remove(card);
+        }
+
         //Bank
         public IQueryable<BankMaster> GetBankMasterQueryable()
         {
@@ -49,6 +54,11 @@ namespace RupeeWise.Server.Repository
         public async Task DeleteBankAsync(string accountNumber)
         {
             await _dbContext.BankMasters.Where(b => b.AccountNumber == accountNumber).ExecuteDeleteAsync();
+        }
+
+        public void RemoveBank(BankMaster bank)
+        {
+            _dbContext.BankMasters.Remove(bank);
         }
 
         //ExpenseGroup
@@ -89,6 +99,15 @@ namespace RupeeWise.Server.Repository
         public async Task DeleteCashAsync(int cashId)
         {
             await _dbContext.CashMasters.Where(c=> c.Id == cashId).ExecuteDeleteAsync(); 
+        }
+
+        public async Task<CashMaster?> FindCashAsync(int cashId)
+        {
+            return await _dbContext.CashMasters.FindAsync(cashId);
+        }
+        public void RemoveCash(CashMaster cash)
+        {
+            _dbContext.CashMasters.Remove(cash);
         }
 
         //Expense
