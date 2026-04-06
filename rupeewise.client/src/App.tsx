@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
 import './App.css';
+// import './App.css';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import Header from './Components/Header';
+
 
 interface Forecast {
     date: string;
@@ -40,6 +44,7 @@ function App() {
 
     return (
         <div>
+            <Header />
             <h1 id="tabelLabel">Weather forecast</h1>
             <p>This component demonstrates fetching data from the server.</p>
             {contents}
@@ -47,9 +52,9 @@ function App() {
     );
 
     async function populateWeatherData() {
-        //const response = await fetch('weatherforecast');
-        //const data = await response.json();
-        setForecasts({} as Forecast[]);
+        const response = await fetch('weatherforecast');
+        const data = await response.json();
+        setForecasts(data);
     }
 }
 
