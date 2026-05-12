@@ -5,7 +5,7 @@ using RupeeWise.Server.Interfaces;
 namespace RupeeWise.Server.Controllers
 {
     [ApiController]
-    [Route("controller")]
+    [Route("api/[controller]")]
     public class ExpenseController(IExpenseCommands expenseCommands, IExpenseQueries expenseQueries) : Controller
     {
         [HttpPost]
@@ -89,5 +89,14 @@ namespace RupeeWise.Server.Controllers
             Dictionary<string, int> paymentMethods = expenseQueries.GetPaymentMethodTypes();
             return Ok(paymentMethods);
         }
+
+        [HttpGet]
+        [Route("GetPaymentSources")]
+        public async Task<IActionResult> GetPaymentSources([FromQuery] PaymentMethod paymentMethod)
+        {
+            Dictionary<int, string> paymentSources = await expenseQueries.GetPaymentSourcesAsync(paymentMethod);
+            return Ok(paymentSources);
+        }
+
     }
 }

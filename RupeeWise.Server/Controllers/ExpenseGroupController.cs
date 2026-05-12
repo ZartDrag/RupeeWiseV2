@@ -6,7 +6,7 @@ using RupeeWise.Server.Queries;
 namespace RupeeWise.Server.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/[controller]")]
     public class ExpenseGroupController(IExpenseGroupCommands expenseGroupCommands, IExpenseGroupQueries expenseGroupQueries, ILogger<ExpenseGroupController> logger) : Controller
     {
         [HttpPost]

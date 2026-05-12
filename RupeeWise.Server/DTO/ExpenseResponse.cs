@@ -12,16 +12,16 @@ namespace RupeeWise.Server.DTO
             Name = expenseMaster.Name;
             Amount = expenseMaster.Amount;
             Date = expenseMaster.Date;
-            ExpenseAction = expenseMaster.ExpenseAction;
-            PaymentMethod = expenseMaster.PaymentMethod;
+            ExpenseAction = expenseMaster.ExpenseAction.ToString();
+            PaymentMethod = expenseMaster.PaymentMethod.ToString();
             Payment = expenseMaster.Payment;
             ExpenseGroup = expenseMaster.ExpenseGroup;
         }
         public string Name { get; set; } = string.Empty;
         public decimal? Amount { get; set; }
         public DateOnly? Date { get; set; }
-        public ExpenseAction? ExpenseAction { get; set; }
-        public PaymentMethod? PaymentMethod { get; set; }
+        public string? ExpenseAction { get; set; }
+        public string? PaymentMethod { get; set; }
         public object? Payment { get; set; }
         public ExpenseGroupMaster? ExpenseGroup { get; set; }
     }
