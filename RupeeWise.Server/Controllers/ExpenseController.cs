@@ -5,7 +5,7 @@ using RupeeWise.Server.Interfaces;
 namespace RupeeWise.Server.Controllers
 {
     [ApiController]
-    [Route("controller")]
+    [Route("api/[controller]")]
     public class ExpenseController(IExpenseCommands expenseCommands, IExpenseQueries expenseQueries) : Controller
     {
         [HttpPost]

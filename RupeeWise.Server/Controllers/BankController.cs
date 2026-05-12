@@ -6,7 +6,7 @@ using static RupeeWise.Server.DTO.BankRequests;
 namespace RupeeWise.Server.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/[controller]")]
     public class BankController(IBankCommands bankCommands, IBankQueries bankQueries, ILogger<BankController> logger) : Controller
     {
         [HttpPost]
