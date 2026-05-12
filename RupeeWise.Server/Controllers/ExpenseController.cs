@@ -89,5 +89,14 @@ namespace RupeeWise.Server.Controllers
             Dictionary<string, int> paymentMethods = expenseQueries.GetPaymentMethodTypes();
             return Ok(paymentMethods);
         }
+
+        [HttpGet]
+        [Route("GetPaymentSources")]
+        public async Task<IActionResult> GetPaymentSources([FromQuery] PaymentMethod paymentMethod)
+        {
+            Dictionary<int, string> paymentSources = await expenseQueries.GetPaymentSourcesAsync(paymentMethod);
+            return Ok(paymentSources);
+        }
+
     }
 }

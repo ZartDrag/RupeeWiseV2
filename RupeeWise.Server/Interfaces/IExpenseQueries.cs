@@ -9,5 +9,6 @@ namespace RupeeWise.Server.Interfaces
         Task<List<ExpenseResponse>> GetCardExpensesInfoAsync();
         Task<List<ExpenseResponse>> GetCashExpensesInfoAsync();
         Dictionary<string, int> GetPaymentMethodTypes();
+        Task<Dictionary<int, string>> GetPaymentSourcesAsync(PaymentMethod paymentMethod);
     }
 }
