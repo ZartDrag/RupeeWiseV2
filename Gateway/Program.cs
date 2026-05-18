@@ -1,6 +1,8 @@
-using Gateway.Repository;
-using Microsoft.EntityFrameworkCore;
 using Gateway;
+using Gateway.Repository;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -27,6 +29,41 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddScoped<IRepository, Repository>();
 
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+    .AddJwtBearer(options =>
+    {
+        options.Authority = builder.Configuration["Authentication:Jwt:Authority"];
+
+        // Disable HTTPS requirement since Keycloak is running on HTTP locally
+        options.RequireHttpsMetadata = false;
+        options.MapInboundClaims = false;
+
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Authentication:Jwt:Authority"],
+
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Authentication:Jwt:Audience"],
+
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true, // Ensures the token was signed by Keycloak
+
+            // Tell .NET to use your custom "roles" array for authorization
+            RoleClaimType = "roles",
+
+            // Map Keycloak's username to the .NET User.Identity.Name
+            NameClaimType = "preferred_username"
+        };
+    });
+
+// Add Authorization policies
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -40,6 +77,7 @@ app.UseHttpsRedirection();
 
 app.UseCors("AllowGatewayUI");
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
