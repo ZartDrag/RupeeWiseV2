@@ -42,5 +42,13 @@ namespace RupeeWise.Server.Controllers
             await expenseGroupCommands.DeleteExpenseGroupInfoAsync(expenseGroupName);
             return Ok();
         }
+
+        [HttpGet]
+        [Route("GetExpenseCategories")]
+        public async Task<IActionResult> GetExpenseCategories()
+        {
+            Dictionary<int, string> expenseCategories = await expenseGroupQueries.GetExpenseCategoriesAsync();
+            return Ok(expenseCategories);
+        }
     }
 }
