@@ -19,7 +19,17 @@ namespace RupeeWise.Server.Commands
 
         public async Task DeleteCashInfoAsync(int cashId)
         {
-            await repository.DeleteCashAsync(cashId);
+            CashMaster? cash = await repository.FindCashAsync(cashId);
+            if (cash != null)
+            {
+                repository.RemoveCash(cash);
+                await repository.SaveAsync();               
+            }
+            else
+            {
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"DeleteCashInfoAsync: Cash with '{cashId}' cashId doest exists");
+            }
+           
         }
 
         public async Task<double> AddCashAsync(CashRequest cashRequest, bool saveChanges = true)

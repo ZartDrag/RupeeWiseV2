@@ -35,8 +35,17 @@ namespace RupeeWise.Server.Commands
         public async Task DeleteCardInfoAsync(string cardNumber)
         {
             logger.LogDebug("DeleteCardInfoAsync called for CardNumber {CardNumber}", cardNumber);
-            await repository.DeleteCardAsync(cardNumber);
-            logger.LogDebug("DeleteCardInfoAsync completed for CardNumber {CardNumber}", cardNumber);
+            CardMaster? card = await repository.GetTrackedCardMasterQueryable().Where(c => c.CardNumber == cardNumber).FirstOrDefaultAsync();
+            if (card != null)
+            {
+                repository.RemoveCard(card);
+                await repository.SaveAsync();
+                logger.LogDebug("DeleteCardInfoAsync completed for CardNumber {CardNumber}", cardNumber);
+            }
+            else
+            {
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"DeleteCardInfoAsync: Card with the '{cardNumber}' cardNumber doest exists");
+            }
         }
 
 

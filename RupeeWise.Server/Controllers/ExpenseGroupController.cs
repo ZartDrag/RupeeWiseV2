@@ -6,7 +6,7 @@ using RupeeWise.Server.Queries;
 namespace RupeeWise.Server.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/[controller]")]
     public class ExpenseGroupController(IExpenseGroupCommands expenseGroupCommands, IExpenseGroupQueries expenseGroupQueries, ILogger<ExpenseGroupController> logger) : Controller
     {
         [HttpPost]
@@ -41,6 +41,14 @@ namespace RupeeWise.Server.Controllers
         {
             await expenseGroupCommands.DeleteExpenseGroupInfoAsync(expenseGroupName);
             return Ok();
+        }
+
+        [HttpGet]
+        [Route("GetExpenseCategories")]
+        public async Task<IActionResult> GetExpenseCategories()
+        {
+            Dictionary<int, string> expenseCategories = await expenseGroupQueries.GetExpenseCategoriesAsync();
+            return Ok(expenseCategories);
         }
     }
 }

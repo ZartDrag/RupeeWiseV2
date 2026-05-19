@@ -16,6 +16,7 @@ namespace RupeeWise.Server.Repository
 
         Task DeleteCardAsync(string cardNumber);
 
+        void RemoveCard(CardMaster card);
 
         //Bank
         Task InsertBankInfoAsync(BankMaster bankInfo);
@@ -24,6 +25,8 @@ namespace RupeeWise.Server.Repository
         IQueryable<BankMaster> GetBankMasterQueryable();
 
         Task DeleteBankAsync(string accountNumber);
+
+        void RemoveBank(BankMaster bank);
 
 
         //ExpenseGroup
@@ -41,6 +44,8 @@ namespace RupeeWise.Server.Repository
         IQueryable<CashMaster> GetTrackedCashMasterQueryable();
         Task DeleteCashAsync(int cashId);
 
+        Task<CashMaster?> FindCashAsync(int cashId);
+        void RemoveCash(CashMaster cash);
 
         //Expense
         Task InsertExpenseInfoAsync(ExpenseMaster expenseMaster);

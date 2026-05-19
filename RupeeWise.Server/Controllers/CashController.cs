@@ -6,7 +6,7 @@ using System.Reflection.Metadata.Ecma335;
 namespace RupeeWise.Server.Controllers
 {
     [ApiController]
-    [Route("controller")]
+    [Route("api/[controller]")]
     public class CashController(ICashCommands cashCommands, ICashQueries cashQueries) : Controller
     {
         [HttpPost]

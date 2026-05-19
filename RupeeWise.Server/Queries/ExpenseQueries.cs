@@ -34,5 +34,17 @@ namespace RupeeWise.Server.Queries
             Dictionary<string, int> paymentMethods = Enum.GetValues<PaymentMethod>().ToDictionary(e => e.ToString(), e => (int)e);
             return paymentMethods;
         }
+
+        public async Task<Dictionary<int, string>> GetPaymentSourcesAsync(PaymentMethod paymentMethod)
+        {
+            
+            return await (paymentMethod switch
+            {
+                PaymentMethod.Card => repository.GetCardMasterQueryable().ToDictionaryAsync(c => c.Id, c => c.Name),
+                PaymentMethod.Bank => repository.GetBankMasterQueryable().ToDictionaryAsync(b => b.Id, b => b.BankName),
+                PaymentMethod.Cash => repository.GetCashMasterQueryable().ToDictionaryAsync(c => c.Id, c => "cash"),
+                _ => throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"GetPaymentSourcesAsync: PaymentMethod with the '{paymentMethod}' key doest exists")
+            });
+        }
     }
 }

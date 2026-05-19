@@ -5,7 +5,7 @@ using RupeeWise.Server.Interfaces;
 namespace RupeeWise.Server.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/[controller]")]
     public class CardController(ICardCommands cardCommands, ICardQueries cardQueries, ILogger<CardController> logger) : Controller
     {
         [HttpPost]

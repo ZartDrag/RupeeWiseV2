@@ -124,9 +124,17 @@ namespace RupeeWise.Server.Commands
         public async Task DeleteBankInfoAsync(string accountNumber)
         {
             logger.LogInformation("DeleteBankInfoAsync called for AccountNumber {AccountNumber}", accountNumber);
-            await repository.DeleteBankAsync(accountNumber);
-            logger.LogInformation("DeleteBankInfoAsync completed for AccountNumber {AccountNumber}", accountNumber);
-
+            BankMaster? bank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == accountNumber).FirstOrDefaultAsync();
+            if(bank != null)
+            {
+                repository.RemoveBank(bank);
+                await repository.SaveAsync();
+                logger.LogInformation("DeleteBankInfoAsync completed for AccountNumber {AccountNumber}", accountNumber);
+            }
+            else
+            {
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"DeleteBankInfoAsync: Bank with the '{accountNumber}' accountNumber doest exists");
+            }              
         }
     }
 }

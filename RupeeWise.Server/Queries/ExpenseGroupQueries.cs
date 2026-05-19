@@ -12,5 +12,11 @@ namespace RupeeWise.Server.Queries
             List<ExpenseGroupInfo> expenseGroupInfo = await repository.GetExpenseGroupMasterQueryable().Select(e => new ExpenseGroupInfo(e)).ToListAsync();
             return expenseGroupInfo;
         }
+
+        public async Task<Dictionary<int, string>> GetExpenseCategoriesAsync()
+        {
+            Dictionary<int, string> expenseCategories = await repository.GetExpenseGroupMasterQueryable().ToDictionaryAsync(e=> e.Id, e=> e.Name);
+            return expenseCategories;
+        }
     }
 }
