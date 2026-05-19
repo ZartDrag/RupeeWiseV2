@@ -18,7 +18,7 @@ namespace RupeeWise.Server.Queries
         public async Task<List<CardInfo>> GetAllCardInfoAsync()
         {
             logger.LogDebug("GetAllCardInfoAsync Called");
-            List<CardInfo> cardInfo = await repository.GetCardMasterQueryable().Select(c => c.GetAsCardInfo()).ToListAsync();
+            List<CardInfo> cardInfo = await repository.GetCardMasterQueryable().Select(c => new CardInfo(c)).ToListAsync();
             logger.LogDebug("Fetched {Count} enteries from the DB", cardInfo.Count);
             return cardInfo;
         }

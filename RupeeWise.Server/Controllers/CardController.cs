@@ -5,12 +5,12 @@ using RupeeWise.Server.Interfaces;
 namespace RupeeWise.Server.Controllers
 {
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/[controller]")]
     public class CardController(ICardCommands cardCommands, ICardQueries cardQueries, ILogger<CardController> logger) : Controller
     {
         [HttpPost]
         [Route("AddUpdateCardInfo")]
-        public async Task<IActionResult> AddCardUpdateInfo(CardInfo cardDetails)
+        public async Task<IActionResult> AddCardUpdateInfo([FromBody] CardInfo cardDetails)
         {            
             logger.LogInformation("AddCardUpdateInfo called with CardInfo {@CardInfo}", cardDetails);
             await cardCommands.AddUpdateCardInfoAsync(cardDetails);
@@ -46,6 +46,14 @@ namespace RupeeWise.Server.Controllers
             await cardCommands.DeleteCardInfoAsync(cardNumber);
             logger.LogInformation("DeleteCardInfo completed for CardNumber {CardNumber}", cardNumber);
             return Ok();
+        }
+
+        [HttpPost]
+        [Route("CardRepayment")]
+        public async Task<IActionResult> CardRepayment(CardRepayRequest cardRepayRequest)
+        {
+            double newAvailableLimit = await cardCommands.CardRepaymentAsync(cardRepayRequest);
+            return Ok(newAvailableLimit);
         }
     }
 }
