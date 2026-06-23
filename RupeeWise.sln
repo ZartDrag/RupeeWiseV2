@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RupeeWise.Server", "RupeeWi
 EndProject
 Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "rupeewise.client", "rupeewise.client\rupeewise.client.esproj", "{E618D69E-9915-4782-8E06-42B4B6E17282}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gateway", "Gateway\Gateway.csproj", "{2CD82D08-6DB5-4B9F-B4DD-9FDCADFE58A1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -23,6 +25,10 @@ Global
 		{E618D69E-9915-4782-8E06-42B4B6E17282}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E618D69E-9915-4782-8E06-42B4B6E17282}.Release|Any CPU.Build.0 = Release|Any CPU
 		{E618D69E-9915-4782-8E06-42B4B6E17282}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{2CD82D08-6DB5-4B9F-B4DD-9FDCADFE58A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2CD82D08-6DB5-4B9F-B4DD-9FDCADFE58A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2CD82D08-6DB5-4B9F-B4DD-9FDCADFE58A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2CD82D08-6DB5-4B9F-B4DD-9FDCADFE58A1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
