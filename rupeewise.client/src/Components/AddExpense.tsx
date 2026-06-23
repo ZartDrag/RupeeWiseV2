@@ -39,50 +39,62 @@ export default function AddExpense() {
 
   const paymentMethod = watch("paymentMethod");
 
-  useEffect(() => {
-    const fetchPaymentTypes = async () => {
-      try {
-        const res = await axios.get("/api/Expense/GetPaymentMethods");
-        SetPaymentTypes(res.data);
-      } catch (error) {
-        console.error(error);
-      }
-    };
+  const errorToast = (error: unknown) => {
+    if (axios.isAxiosError(error)) {
+      setError("root", {
+        type: "server",
+        message: error.response?.data?.message || "Something went wrong",
+      });
+    } else {
+      setError("root", {
+        type: "unknown",
+        message: "Unexpected error",
+      });
+    }
+  }
 
+  const fetchPaymentTypes = async () => {
+    try {
+      const res = await axios.get("/api/Expense/GetPaymentMethods");
+      SetPaymentTypes(res.data);
+    } catch (error) {
+      errorToast(error);
+    }
+  };
+
+  const fetchExpenseCategories = async () => {
+    try {
+      const res = await axios.get("/api/ExpenseGroup/GetExpenseCategories");
+      SetExpenseCategories(res.data);
+    } catch (error) {
+      errorToast(error);
+    }
+  };
+
+  const fetchPaymentOptions = async () => {
+    if (!paymentMethod) {
+      SetPaymentOptions({});
+      return;
+    }
+
+    try {
+      const res = await axios.get("/api/Expense/GetPaymentSources", {
+        params: {
+          paymentMethod,
+        },
+      });
+      SetPaymentOptions(res.data);
+    } catch (error) {
+      errorToast(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchExpenseCategories();
     fetchPaymentTypes();
   }, []);
 
   useEffect(() => {
-    const fetchExpenseCategories = async () => {
-      try {
-        const res = await axios.get("/api/ExpenseGroup/GetExpenseCategories");
-        SetExpenseCategories(res.data);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    fetchExpenseCategories();
-  }, []);
-
-  useEffect(() => {
-    const fetchPaymentOptions = async () => {
-      if (!paymentMethod) {
-        SetPaymentOptions({});
-        return;
-      }
-      try {
-        const res = await axios.get("/api/Expense/GetPaymentSources", {
-          params: {
-            paymentMethod,
-          },
-        });
-        SetPaymentOptions(res.data);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
     fetchPaymentOptions();
   }, [paymentMethod]);
 
@@ -90,23 +102,11 @@ export default function AddExpense() {
     console.log(data);
     SetSuccess(false);
     try {
-      const res = await axios.post("/api/Expense/AddExpenseInfo", data);
-      console.log(res.status);
+      await axios.post("/api/Expense/AddExpenseInfo", data);
       reset();
       SetSuccess(true);
     } catch (error) {
-      console.error(error);
-      if (axios.isAxiosError(error)) {
-        setError("root", {
-          type: "server",
-          message: error.response?.data?.message || "Something went wrong",
-        });
-      } else {
-        setError("root", {
-          type: "unknown",
-          message: "Unexpected error",
-        });
-      }
+      errorToast(error);
     }
   };
 
