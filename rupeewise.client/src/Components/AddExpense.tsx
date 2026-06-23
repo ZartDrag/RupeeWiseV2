@@ -5,8 +5,7 @@ import Row from 'react-bootstrap/Row';
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useForm } from "react-hook-form"
-import ToastSuccess from './ToastSuccess';
-import ToastError from './ToastError';
+import { callToast } from './Toaster';
 
 export default function AddExpense() {
 
@@ -34,8 +33,6 @@ export default function AddExpense() {
   const [ExpenseCategories, SetExpenseCategories] = useState<Record<number, string>>({});
 
   const [PaymentOptions, SetPaymentOptions] = useState<Record<number, string>>({});
-
-  const [Success, SetSuccess] = useState(false);
 
   const paymentMethod = watch("paymentMethod");
 
@@ -100,16 +97,16 @@ export default function AddExpense() {
 
   const onSubmit = async (data: ExpenseFormData) => {
     console.log(data);
-    SetSuccess(false);
     try {
       await axios.post("/api/Expense/AddExpenseInfo", data);
       reset();
-      SetSuccess(true);
+      callToast("success", "Expense added successfully");
     } catch (error) {
       errorToast(error);
     }
   };
 
+  errors.root && callToast("error", errors.root.message as string);
 
   return (
     <div className="container">
@@ -129,11 +126,6 @@ export default function AddExpense() {
             className="text-start"
             onSubmit={handleSubmit(onSubmit)}
           >
-
-            {Success && <><ToastSuccess /><br /></>}
-            {errors.root && <><ToastError errormessage={errors.root.message as string} /><br /></>}
-
-
             <Row className="mb-3">
               <Form.Group as={Col} controlId="expenseName">
                 <Form.Label>Name</Form.Label>
