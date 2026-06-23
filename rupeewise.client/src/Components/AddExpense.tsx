@@ -11,16 +11,16 @@ import ToastError from './ToastError';
 export default function AddExpense() {
 
   type ExpenseFormData = {
-  name: string;
-  amount: number;
-  date: string;
-  expenseAction: number;
-  paymentMethod: number;
-  paymentId: number;
-  expenseGroupId: number;
-};
+    name: string;
+    amount: number;
+    date: string;
+    expenseAction: number;
+    paymentMethod: number;
+    paymentId: number;
+    expenseGroupId: number;
+  };
 
-    const {
+  const {
     register,
     handleSubmit,
     watch,
@@ -29,17 +29,17 @@ export default function AddExpense() {
     formState: { isSubmitting, errors },
   } = useForm<ExpenseFormData>()
 
-const [PaymentTypes, SetPaymentTypes] = useState<Record<string, number>>({});
+  const [PaymentTypes, SetPaymentTypes] = useState<Record<string, number>>({});
 
-const [ExpenseCategories, SetExpenseCategories] = useState<Record<number, string>>({});
+  const [ExpenseCategories, SetExpenseCategories] = useState<Record<number, string>>({});
 
-const [PaymentOptions, SetPaymentOptions] = useState<Record<number, string>>({});
+  const [PaymentOptions, SetPaymentOptions] = useState<Record<number, string>>({});
 
-const [Success, SetSuccess] = useState(false);
+  const [Success, SetSuccess] = useState(false);
 
-const paymentMethod = watch("paymentMethod");
+  const paymentMethod = watch("paymentMethod");
 
-useEffect(() => {
+  useEffect(() => {
     const fetchPaymentTypes = async () => {
       try {
         const res = await axios.get("/api/Expense/GetPaymentMethods");
@@ -52,7 +52,7 @@ useEffect(() => {
     fetchPaymentTypes();
   }, []);
 
-useEffect(() => {
+  useEffect(() => {
     const fetchExpenseCategories = async () => {
       try {
         const res = await axios.get("/api/ExpenseGroup/GetExpenseCategories");
@@ -65,7 +65,7 @@ useEffect(() => {
     fetchExpenseCategories();
   }, []);
 
-useEffect(() => {
+  useEffect(() => {
     const fetchPaymentOptions = async () => {
       if (!paymentMethod) {
         SetPaymentOptions({});
@@ -73,10 +73,10 @@ useEffect(() => {
       }
       try {
         const res = await axios.get("/api/Expense/GetPaymentSources", {
-        params: {
-          paymentMethod,
-        },
-      });
+          params: {
+            paymentMethod,
+          },
+        });
         SetPaymentOptions(res.data);
       } catch (error) {
         console.error(error);
@@ -129,26 +129,26 @@ useEffect(() => {
             className="text-start"
             onSubmit={handleSubmit(onSubmit)}
           >
- 
-            {Success && <><ToastSuccess/><br/></>}
-            {errors.root && <><ToastError errormessage={errors.root.message as string}/><br/></>}
 
-            
+            {Success && <><ToastSuccess /><br /></>}
+            {errors.root && <><ToastError errormessage={errors.root.message as string} /><br /></>}
+
+
             <Row className="mb-3">
               <Form.Group as={Col} controlId="expenseName">
                 <Form.Label>Name</Form.Label>
-                <Form.Control type="text"  required maxLength={20} placeholder="Expense Name" {...register("name")}/>
+                <Form.Control type="text" required maxLength={20} placeholder="Expense Name" {...register("name")} />
               </Form.Group>
 
               <Form.Group as={Col} controlId="expenseAmount">
                 <Form.Label>Amount</Form.Label>
-                <Form.Control type="number" min="1" required placeholder="Amount" {...register("amount")}/>
+                <Form.Control type="number" min="1" required placeholder="Amount" {...register("amount")} />
               </Form.Group>
             </Row>
 
             <Form.Group className="mb-3" controlId="expenseDate">
               <Form.Label>Date</Form.Label>
-              <Form.Control required type="date" {...register("date")}/>
+              <Form.Control required type="date" {...register("date")} />
             </Form.Group>
 
             <Row className="mb-3">
@@ -177,7 +177,7 @@ useEffect(() => {
               <Form.Select defaultValue="" required {...register("paymentId")}>
                 <option value="" disabled>Choose...</option>
                 {Object.entries(PaymentOptions).map(([key, value]) => (
-                    <option key={key} value={key}>{value}</option>
+                  <option key={key} value={key}>{value}</option>
                 ))}
               </Form.Select>
             </Form.Group>)}
@@ -187,12 +187,12 @@ useEffect(() => {
               <Form.Select defaultValue="" required {...register("expenseGroupId")}>
                 <option value="" disabled>Choose...</option>
                 {Object.entries(ExpenseCategories).map(([key, value]) => (
-                    <option key={key} value={key}>{value}</option>
+                  <option key={key} value={key}>{value}</option>
                 ))}
               </Form.Select>
             </Form.Group>
 
-            <Button className="mt-3" variant="primary"  type="submit" disabled={isSubmitting}>
+            <Button className="mt-3" variant="primary" type="submit" disabled={isSubmitting}>
               Submit
             </Button>
           </Form>
