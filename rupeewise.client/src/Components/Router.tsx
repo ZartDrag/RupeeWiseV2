@@ -5,7 +5,11 @@ import AddExpense from "./AddExpense";
 import AddGenericRecord from "./AddGenericRecord";
 import { CARD_INFO_KEYS, DefaultCardInfo } from "../utils/cardModels";
 import { BANK_INFO_KEYS, DefaultBankInfo } from "../utils/bankModels";
-import { DefaultExpenseGroupInfo, EXPENSE_GROUP_KEYS } from "../utils/expenseGroupModel";
+import {
+  DefaultExpenseGroupInfo,
+  EXPENSE_GROUP_KEYS,
+} from "../utils/expenseGroupModel";
+import ViewGenericRecords from "./ViewGenericRecords";
 
 function Router() {
   return (
@@ -27,6 +31,18 @@ function Router() {
           }
         />
         <Route
+          path="/ViewCardInfo"
+          element={
+            <ViewGenericRecords
+              heading="Card Information"
+              url="/api/Card/GetAllCardsInfo"
+              editUrl="/api/Card/AddUpdateCardInfo"
+              valueKey="name"
+              keyKey="cardNumber"
+            />
+          }
+        />
+        <Route
           path="/AddBankInfo"
           element={
             <AddGenericRecord
@@ -38,6 +54,18 @@ function Router() {
           }
         />
         <Route
+          path="/ViewBankInfo"
+          element={
+            <ViewGenericRecords
+              heading="Bank Information"
+              url="/api/Bank/GetAllBanksInfo"
+              editUrl="/api/Bank/AddUpdateBankInfo"
+              valueKey="bankName"
+              keyKey="accountNumber"
+            />
+          }
+        />
+        <Route
           path="/AddExpenseGroupInfo"
           element={
             <AddGenericRecord
@@ -45,6 +73,18 @@ function Router() {
               fieldMap={EXPENSE_GROUP_KEYS}
               url="/api/ExpenseGroup/AddUpdateExpenseGroup"
               data={DefaultExpenseGroupInfo}
+            />
+          }
+        />
+        <Route
+          path="/ViewExpenseGroupInfo"
+          element={
+            <ViewGenericRecords
+              heading="Expense Group Information"
+              url="/api/ExpenseGroup/GetAllExpenseGroups"
+              editUrl="/api/ExpenseGroup/AddUpdateExpenseGroup"
+              valueKey="name"
+              keyKey="name"
             />
           }
         />

@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import axios from 'axios'
 import { callToast } from './Toaster'
 
-const AddGenericRecord = (props: GenericRecordParams) => {
+const AddGenericRecord = (props: Readonly<GenericRecordParams>) => {
   const {
     register,
     handleSubmit,
@@ -32,7 +32,6 @@ const AddGenericRecord = (props: GenericRecordParams) => {
 
   const onSubmit = async (data: GenericRecordBaseType) => {
     try {
-      console.log(JSON.stringify(data));
       await axios.post(props.url, data);
       reset();
       callToast("success", "Details added successfully");
