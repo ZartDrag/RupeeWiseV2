@@ -3,10 +3,10 @@ import Home from './Home';
 import ViewExpenses from './ViewExpenses';
 import AddExpense from './AddExpense';
 
-function AppRoute() {
+function Router() {
   return (
     <BrowserRouter>
-    <Routes>
+      <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/home" element={<Home />} />
         <Route path="/viewexpense" element={<ViewExpenses />} />
@@ -17,4 +17,4 @@ function AppRoute() {
   )
 }
 
-export default AppRoute
+export default Router
