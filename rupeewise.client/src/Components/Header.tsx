@@ -19,6 +19,12 @@ function Header() {
             <NavDropdown title="Card Info" id="basic-nav-dropdown">
               <NavDropdown.Item href="/AddCardInfo">Add</NavDropdown.Item>
             </NavDropdown>
+            <NavDropdown title="Bank Info" id="basic-nav-dropdown">
+              <NavDropdown.Item href="/AddBankInfo">Add</NavDropdown.Item>
+            </NavDropdown>
+            <NavDropdown title="Expense Group Info" id="basic-nav-dropdown">
+              <NavDropdown.Item href="/AddExpenseGroupInfo">Add</NavDropdown.Item>
+            </NavDropdown>
           </Nav>
         </Navbar.Collapse>
       </Container>

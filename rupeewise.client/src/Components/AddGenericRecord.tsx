@@ -4,7 +4,6 @@ import Form from 'react-bootstrap/Form'
 import { useForm } from 'react-hook-form'
 import axios from 'axios'
 import { callToast } from './Toaster'
-import { DefaultCardInfo } from '../utils/cardModels'
 
 const AddGenericRecord = (props: GenericRecordParams) => {
   const {
@@ -14,7 +13,7 @@ const AddGenericRecord = (props: GenericRecordParams) => {
     setError,
     formState: { isSubmitting, errors },
   } = useForm<GenericRecordBaseType> ({
-    defaultValues: props.data ?? DefaultCardInfo
+    defaultValues: props.data
   })
 
   const errorToast = (error: unknown) => {

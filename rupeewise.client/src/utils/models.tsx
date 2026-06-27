@@ -1,6 +1,6 @@
 export type GenericRecordParams = {
   heading: string,
-  data?: GenericRecordBaseType,
+  data: GenericRecordBaseType,
   fieldMap : keyType[]
   url: string
 }
