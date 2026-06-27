@@ -34,7 +34,7 @@ function Router() {
           path="/ViewCardInfo"
           element={
             <ViewGenericRecords
-              heading="Card Information"
+              entity="Card"
               url="/api/Card/GetAllCardsInfo"
               editUrl="/api/Card/AddUpdateCardInfo"
               valueKey="name"
@@ -57,7 +57,7 @@ function Router() {
           path="/ViewBankInfo"
           element={
             <ViewGenericRecords
-              heading="Bank Information"
+              entity="Bank"
               url="/api/Bank/GetAllBanksInfo"
               editUrl="/api/Bank/AddUpdateBankInfo"
               valueKey="bankName"
@@ -80,7 +80,7 @@ function Router() {
           path="/ViewExpenseGroupInfo"
           element={
             <ViewGenericRecords
-              heading="Expense Group Information"
+              entity="ExpenseGroup"
               url="/api/ExpenseGroup/GetAllExpenseGroups"
               editUrl="/api/ExpenseGroup/AddUpdateExpenseGroup"
               valueKey="name"

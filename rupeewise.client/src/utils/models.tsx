@@ -1,9 +1,8 @@
-export type GenericRecordParams = {
-  heading: string,
-  data: GenericRecordBaseType,
-  fieldMap : keyType[]
-  url: string
-}
+import { BANK_INFO_KEYS } from "./bankModels"
+import { CARD_INFO_KEYS } from "./cardModels";
+import { EXPENSE_GROUP_KEYS } from "./expenseGroupModel";
+
+
 
 export type GenericRecordBaseType = { }
 
@@ -19,4 +18,16 @@ export type keyType = {
   label: string,
   type: keyof TypeMap
   isRequired: boolean
+}
+
+export const entityEnum = {
+  Card: "Card",
+  Bank: "Bank",
+  ExpenseGroup: "ExpenseGroup"
+}
+
+export const entityTypeMap: Record<(typeof entityEnum)[keyof typeof entityEnum], keyType[]> = {
+  Card: CARD_INFO_KEYS,
+  Bank: BANK_INFO_KEYS,
+  ExpenseGroup: EXPENSE_GROUP_KEYS
 }

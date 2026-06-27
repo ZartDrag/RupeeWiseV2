@@ -1,12 +1,18 @@
-import { useState } from "react";
-import type { GenericRecordBaseType } from "../utils/models";
-import { Box, Grid, Stack, Collapse } from "@mui/material"; // Added Collapse
+import { useContext, useState, type JSX } from "react";
+import {
+  entityTypeMap,
+  type entityEnum,
+  type GenericRecordBaseType,
+} from "../utils/models";
+import { Box, Grid, Stack, Collapse, Typography } from "@mui/material"; // Added Collapse
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faAngleDown,
   faBan,
   faPenToSquare,
 } from "@fortawesome/free-solid-svg-icons";
+import AddGenericRecord from "./AddGenericRecord";
+import { EntityContext } from "./ViewGenericRecords";
 
 export type LineItemProps = {
   label: string;
@@ -15,7 +21,44 @@ export type LineItemProps = {
 };
 
 const LineItem = (props: Readonly<LineItemProps>) => {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState<"Details" | "Update" | null>(null);
+  const entity =
+    useContext<(typeof entityEnum)[keyof typeof entityEnum]>(EntityContext);
+
+  const Details = () => {
+    return (
+      <Grid
+        container
+        spacing={2}
+        sx={{
+          padding: "10px",
+          marginBottom: "10px",
+          width: "100%",
+        }}
+      >
+        {Object.entries(props.value).map(([key, value]) => (
+          <Grid size={4} key={key}>
+            <Stack direction="row" spacing={1}>
+              <Box>
+                <strong>{key}:</strong> {value as string}
+              </Box>
+            </Stack>
+          </Grid>
+        ))}
+      </Grid>
+    );
+  };
+
+  const Update = () => {  // todo: cache busting
+    return (
+      <AddGenericRecord
+        heading={`Update ${entity}`}
+        data={props.value}
+        fieldMap={entityTypeMap[entity]}
+        url={props.redirectRoute}
+      />
+    );
+  };
 
   return (
     <Box sx={{ width: "1200px" }}>
@@ -29,13 +72,15 @@ const LineItem = (props: Readonly<LineItemProps>) => {
           width: "100%",
           cursor: "pointer",
         }}
-        onClick={() => setExpanded(!expanded)}
+        onClick={() => setExpanded(e => !e ? "Details" : null)}
       >
         <Grid
           size={10}
           sx={{ display: "flex", justifyContent: "left", alignItems: "center" }}
         >
-          {props.label}
+          <Typography variant="body1" sx={{ fontWeight: "bold" }}>
+            {props.label}
+          </Typography>
         </Grid>
         <Grid
           size={2}
@@ -52,6 +97,10 @@ const LineItem = (props: Readonly<LineItemProps>) => {
                   color: "blue",
                   backgroundColor: "transparent",
                 },
+              }}
+              onClick={(e) => {
+                setExpanded(e => e !== "Update" ? "Update" : null)
+                e.stopPropagation()
               }}
             >
               <FontAwesomeIcon icon={faPenToSquare} />
@@ -74,8 +123,8 @@ const LineItem = (props: Readonly<LineItemProps>) => {
                 },
               }}
             >
-              <FontAwesomeIcon 
-                icon={faAngleDown} 
+              <FontAwesomeIcon
+                icon={faAngleDown}
                 style={{
                   transform: expanded ? "rotate(0deg)" : "rotate(90deg)",
                   transition: "transform 0.3s ease-in-out",
@@ -85,27 +134,14 @@ const LineItem = (props: Readonly<LineItemProps>) => {
           </Stack>
         </Grid>
 
-        <Grid size={12} sx={{ padding: expanded ? undefined : 0, transition: 'padding 0.3s' }}>
-          <Collapse in={expanded} timeout="auto" unmountOnExit>
-            <Grid
-              container
-              spacing={2}
-              sx={{
-                padding: "10px",
-                marginBottom: "10px",
-                width: "100%",
-              }}
-            >
-              {Object.entries(props.value).map(([key, value]) => (
-                <Grid size={4} key={key}>
-                  <Stack direction="row" spacing={1}>
-                    <Box>
-                      <strong>{key}:</strong> {value as string}
-                    </Box>
-                  </Stack>
-                </Grid>
-              ))}
-            </Grid>
+        <Grid
+          size={12}
+          sx={{ padding: expanded ? undefined : 0, transition: "padding 0.3s" }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <Collapse in={expanded !== null} timeout="auto" unmountOnExit>
+            {expanded === "Details" && <Details />}
+            {expanded === "Update" && <Update />}
           </Collapse>
         </Grid>
       </Grid>
