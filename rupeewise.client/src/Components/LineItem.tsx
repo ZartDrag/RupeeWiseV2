@@ -1,10 +1,9 @@
 import { useState } from "react";
 import type { GenericRecordBaseType } from "../utils/models";
-import { Box, Grid, Stack } from "@mui/material";
+import { Box, Grid, Stack, Collapse } from "@mui/material"; // Added Collapse
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faAngleDown,
-  faAngleLeft,
   faBan,
   faPenToSquare,
 } from "@fortawesome/free-solid-svg-icons";
@@ -75,35 +74,40 @@ const LineItem = (props: Readonly<LineItemProps>) => {
                 },
               }}
             >
-              <FontAwesomeIcon icon={expanded ? faAngleDown : faAngleLeft} />
+              <FontAwesomeIcon 
+                icon={faAngleDown} 
+                style={{
+                  transform: expanded ? "rotate(0deg)" : "rotate(90deg)",
+                  transition: "transform 0.3s ease-in-out",
+                }}
+              />
             </Box>
           </Stack>
         </Grid>
-        {expanded && (
-          <>
-            <Grid size={12}>
-              <Grid
-                container
-                spacing={2}
-                sx={{
-                  padding: "10px",
-                  marginBottom: "10px",
-                  width: "100%",
-                }}
-              >
-                {Object.entries(props.value).map(([key, value]) => (
-                  <Grid size={4} key={key}>
-                    <Stack direction="row" spacing={1}>
-                      <Box>
-                        <strong>{key}:</strong> {value as string}
-                      </Box>
-                    </Stack>
-                  </Grid>
-                ))}
-              </Grid>
+
+        <Grid size={12} sx={{ padding: expanded ? undefined : 0, transition: 'padding 0.3s' }}>
+          <Collapse in={expanded} timeout="auto" unmountOnExit>
+            <Grid
+              container
+              spacing={2}
+              sx={{
+                padding: "10px",
+                marginBottom: "10px",
+                width: "100%",
+              }}
+            >
+              {Object.entries(props.value).map(([key, value]) => (
+                <Grid size={4} key={key}>
+                  <Stack direction="row" spacing={1}>
+                    <Box>
+                      <strong>{key}:</strong> {value as string}
+                    </Box>
+                  </Stack>
+                </Grid>
+              ))}
             </Grid>
-          </>
-        )}
+          </Collapse>
+        </Grid>
       </Grid>
     </Box>
   );
