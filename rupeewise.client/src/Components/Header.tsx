@@ -16,6 +16,9 @@ function Header() {
               <NavDropdown.Item href="/viewexpense">View</NavDropdown.Item>
               <NavDropdown.Item href="/addexpense">Add</NavDropdown.Item>
             </NavDropdown>
+            <NavDropdown title="Card Info" id="basic-nav-dropdown">
+              <NavDropdown.Item href="/AddCardInfo">Add</NavDropdown.Item>
+            </NavDropdown>
           </Nav>
         </Navbar.Collapse>
       </Container>
