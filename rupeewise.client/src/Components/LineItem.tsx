@@ -13,6 +13,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import AddGenericRecord from "./AddGenericRecord";
 import { EntityContext } from "./ViewGenericRecords";
+import DialogBox from "./Dialog";
 
 export type LineItemProps = {
   label: string;
@@ -21,7 +22,9 @@ export type LineItemProps = {
 };
 
 const LineItem = (props: Readonly<LineItemProps>) => {
-  const [expanded, setExpanded] = useState<"Details" | "Update" | null>(null);
+  const [expanded, setExpanded] = useState<
+    "Details" | "Update" | "Delete" | null
+  >(null);
   const entity =
     useContext<(typeof entityEnum)[keyof typeof entityEnum]>(EntityContext);
 
@@ -49,7 +52,8 @@ const LineItem = (props: Readonly<LineItemProps>) => {
     );
   };
 
-  const Update = () => {  // todo: cache busting
+  const Update = () => {
+    // todo: cache busting
     return (
       <AddGenericRecord
         heading={`Update ${entity}`}
@@ -111,6 +115,10 @@ const LineItem = (props: Readonly<LineItemProps>) => {
                   color: "red",
                   backgroundColor: "transparent",
                 },
+              }}              
+              onClick={(e) => {
+                setExpanded("Delete");
+                e.stopPropagation();
               }}
             >
               <FontAwesomeIcon icon={faBan} />
@@ -145,6 +153,16 @@ const LineItem = (props: Readonly<LineItemProps>) => {
           </Collapse>
         </Grid>
       </Grid>
+      {expanded === "Delete" && (
+        <DialogBox
+          heading="Delete Record"
+          content="Are you sure you want to delete this record?"
+          confirmText="Delete"
+          open={true}
+          onClose={() => setExpanded(null)}
+          onConfirm={() => setExpanded(null)}
+        />
+      )}
     </Box>
   );
 };
