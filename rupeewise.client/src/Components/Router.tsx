@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Home from "./Home";
 import ViewExpenses from "./ViewExpenses";
 import AddExpense from "./AddExpense";
-import AddGenericRecord from "./AddGenericRecord";
+import AddUpdateGenericRecord from "./AddGenericRecord";
 import { CARD_INFO_KEYS, DefaultCardInfo } from "../utils/cardModels";
 import { BANK_INFO_KEYS, DefaultBankInfo } from "../utils/bankModels";
 import {
@@ -10,6 +10,7 @@ import {
   EXPENSE_GROUP_KEYS,
 } from "../utils/expenseGroupModel";
 import ViewGenericRecords from "./ViewGenericRecords";
+import Box from "@mui/material/Box";
 
 function Router() {
   return (
@@ -22,9 +23,10 @@ function Router() {
         <Route
           path="/AddCardInfo"
           element={
-            <AddGenericRecord
+            <AddUpdateGenericRecord
               heading="Add Card Info"
               fieldMap={CARD_INFO_KEYS}
+              mode="add"
               url="/api/Card/AddUpdateCardInfo"
               data={DefaultCardInfo}
             />
@@ -37,6 +39,7 @@ function Router() {
               entity="Card"
               url="/api/Card/GetAllCardsInfo"
               editUrl="/api/Card/AddUpdateCardInfo"
+              deleteUrl="/api/Card/DeleteCardInfo"
               valueKey="name"
               keyKey="cardNumber"
             />
@@ -45,9 +48,10 @@ function Router() {
         <Route
           path="/AddBankInfo"
           element={
-            <AddGenericRecord
+            <AddUpdateGenericRecord
               heading="Add Bank Info"
               fieldMap={BANK_INFO_KEYS}
+              mode="add"
               url="/api/Bank/AddUpdateBankInfo"
               data={DefaultBankInfo}
             />
@@ -60,6 +64,7 @@ function Router() {
               entity="Bank"
               url="/api/Bank/GetAllBanksInfo"
               editUrl="/api/Bank/AddUpdateBankInfo"
+              deleteUrl="/api/Bank/DeleteBankInfo"
               valueKey="bankName"
               keyKey="accountNumber"
             />
@@ -68,9 +73,10 @@ function Router() {
         <Route
           path="/AddExpenseGroupInfo"
           element={
-            <AddGenericRecord
+            <AddUpdateGenericRecord
               heading="Add Expense Group Info"
               fieldMap={EXPENSE_GROUP_KEYS}
+              mode="add"
               url="/api/ExpenseGroup/AddUpdateExpenseGroup"
               data={DefaultExpenseGroupInfo}
             />
@@ -83,6 +89,7 @@ function Router() {
               entity="ExpenseGroup"
               url="/api/ExpenseGroup/GetAllExpenseGroups"
               editUrl="/api/ExpenseGroup/AddUpdateExpenseGroup"
+              deleteUrl="/api/ExpenseGroup/DeleteExpenseGroupInfo"
               valueKey="name"
               keyKey="name"
             />

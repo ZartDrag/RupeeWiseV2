@@ -14,11 +14,10 @@ export type GenericRecordParams = {
   data: GenericRecordBaseType;
   fieldMap: keyType[];
   url: string;
+  mode: "add" | "update";
 };
 
-// Todo: fix css when this is opened in a screen of its own
-
-const AddGenericRecord = (props: Readonly<GenericRecordParams>) => {
+const AddUpdateGenericRecord = (props: Readonly<GenericRecordParams>) => {
   const {
     register,
     handleSubmit,
@@ -56,7 +55,9 @@ const AddGenericRecord = (props: Readonly<GenericRecordParams>) => {
   errors.root && callToast("error", errors.root.message as string);
 
   return (
-    <Box sx={{ mt: 4, px: 2 }}>
+    <Box
+      sx={{ mt: 4, px: 2, backgroundColor: "white", borderRadius: 1, py: 2 }}
+    >
       <Typography variant="h6" sx={{ fontWeight: "bold", mb: 2 }}>
         {props.heading}
       </Typography>
@@ -84,7 +85,10 @@ const AddGenericRecord = (props: Readonly<GenericRecordParams>) => {
                       {...register(field.key as keyof GenericRecordBaseType, {
                         required: field.isRequired,
                       })}
-                      disabled={isSubmitting}
+                      disabled={
+                        isSubmitting ||
+                        (props.mode === "update" && field.isDisabled)
+                      }
                     />
                   }
                   label={field.label}
@@ -96,7 +100,10 @@ const AddGenericRecord = (props: Readonly<GenericRecordParams>) => {
                   label={field.label}
                   type={field.type === "string" ? "text" : field.type}
                   required={field.isRequired}
-                  disabled={isSubmitting}
+                  disabled={
+                    isSubmitting ||
+                    (props.mode === "update" && field.isDisabled)
+                  }
                   {...register(field.key as keyof GenericRecordBaseType, {
                     required: field.isRequired,
                   })}
@@ -122,4 +129,4 @@ const AddGenericRecord = (props: Readonly<GenericRecordParams>) => {
   );
 };
 
-export default AddGenericRecord;
+export default AddUpdateGenericRecord;

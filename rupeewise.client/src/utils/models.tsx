@@ -18,6 +18,7 @@ export type keyType = {
   label: string,
   type: keyof TypeMap
   isRequired: boolean
+  isDisabled: boolean
 }
 
 export const entityEnum = {

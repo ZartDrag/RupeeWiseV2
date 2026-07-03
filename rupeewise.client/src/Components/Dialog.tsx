@@ -12,10 +12,9 @@ type DialogProps = {
   open: boolean;
   onClose: () => void;
   onConfirm?: () => void;
-}
+};
 
 export default function DialogBox(props: DialogProps) {
-
   return (
     <Dialog
       open={props.open}
@@ -24,20 +23,22 @@ export default function DialogBox(props: DialogProps) {
       aria-describedby="alert-dialog-description"
       role="alertdialog"
     >
-      <DialogTitle id="alert-dialog-title">
-        {props.heading}
-      </DialogTitle>
+      <DialogTitle id="alert-dialog-title">{props.heading}</DialogTitle>
       <DialogContent>
         <DialogContentText id="alert-dialog-description">
           {props.content}
         </DialogContentText>
       </DialogContent>
       <DialogActions>
-        <Button onClick={props.onClose}>
-          Cancel
-        </Button>
+        <Button onClick={props.onClose}>Cancel</Button>
         {props.onConfirm && (
-          <Button onClick={props.onConfirm}>
+          <Button
+            onClick={() => {
+              props.onConfirm!();
+              props.onClose();
+            }}
+            autoFocus
+          >
             {props.confirmText || "Confirm"}
           </Button>
         )}

@@ -11,14 +11,15 @@ import {
   faBan,
   faPenToSquare,
 } from "@fortawesome/free-solid-svg-icons";
-import AddGenericRecord from "./AddGenericRecord";
+import AddUpdateGenericRecord from "./AddGenericRecord";
 import { EntityContext } from "./ViewGenericRecords";
 import DialogBox from "./Dialog";
 
 export type LineItemProps = {
   label: string;
   value: GenericRecordBaseType;
-  redirectRoute: string;
+  updateUrl: string;
+  onDelete: () => void;
 };
 
 const LineItem = (props: Readonly<LineItemProps>) => {
@@ -55,11 +56,12 @@ const LineItem = (props: Readonly<LineItemProps>) => {
   const Update = () => {
     // todo: cache busting
     return (
-      <AddGenericRecord
+      <AddUpdateGenericRecord
         heading={`Update ${entity}`}
         data={props.value}
         fieldMap={entityTypeMap[entity]}
-        url={props.redirectRoute}
+        mode="update"
+        url={props.updateUrl}
       />
     );
   };
@@ -160,7 +162,7 @@ const LineItem = (props: Readonly<LineItemProps>) => {
           confirmText="Delete"
           open={true}
           onClose={() => setExpanded(null)}
-          onConfirm={() => setExpanded(null)}
+          onConfirm={() => props.onDelete()}
         />
       )}
     </Box>
