@@ -22,6 +22,31 @@ export type LineItemProps = {
   onDelete: () => void;
 };
 
+export const ExpandIcon = () => {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <Box
+      sx={{
+        "&:hover": {
+          color: "blue",
+          backgroundColor: "transparent",
+        },
+      }}
+      onClick={(e) => {
+        setExpanded((e) => !e);
+      }}
+    >
+      <FontAwesomeIcon
+        icon={faAngleDown}
+        style={{
+          transform: expanded ? "rotate(0deg)" : "rotate(90deg)",
+          transition: "transform 0.3s ease-in-out",
+        }}
+      />
+    </Box>
+  );
+};
+
 const LineItem = (props: Readonly<LineItemProps>) => {
   const [expanded, setExpanded] = useState<
     "Details" | "Update" | "Delete" | null
@@ -78,7 +103,7 @@ const LineItem = (props: Readonly<LineItemProps>) => {
           width: "100%",
           cursor: "pointer",
         }}
-        onClick={() => setExpanded(e => !e ? "Details" : null)}
+        onClick={() => setExpanded((e) => (!e ? "Details" : null))}
       >
         <Grid
           size={10}
@@ -105,8 +130,8 @@ const LineItem = (props: Readonly<LineItemProps>) => {
                 },
               }}
               onClick={(e) => {
-                setExpanded(e => e !== "Update" ? "Update" : null)
-                e.stopPropagation()
+                setExpanded((e) => (e !== "Update" ? "Update" : null));
+                e.stopPropagation();
               }}
             >
               <FontAwesomeIcon icon={faPenToSquare} />
@@ -117,7 +142,7 @@ const LineItem = (props: Readonly<LineItemProps>) => {
                   color: "red",
                   backgroundColor: "transparent",
                 },
-              }}              
+              }}
               onClick={(e) => {
                 setExpanded("Delete");
                 e.stopPropagation();
@@ -125,22 +150,7 @@ const LineItem = (props: Readonly<LineItemProps>) => {
             >
               <FontAwesomeIcon icon={faBan} />
             </Box>
-            <Box
-              sx={{
-                "&:hover": {
-                  color: "blue",
-                  backgroundColor: "transparent",
-                },
-              }}
-            >
-              <FontAwesomeIcon
-                icon={faAngleDown}
-                style={{
-                  transform: expanded ? "rotate(0deg)" : "rotate(90deg)",
-                  transition: "transform 0.3s ease-in-out",
-                }}
-              />
-            </Box>
+            <ExpandIcon />
           </Stack>
         </Grid>
 

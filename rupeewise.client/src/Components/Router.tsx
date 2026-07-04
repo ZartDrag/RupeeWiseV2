@@ -10,7 +10,6 @@ import {
   EXPENSE_GROUP_KEYS,
 } from "../utils/expenseGroupModel";
 import ViewGenericRecords from "./ViewGenericRecords";
-import Box from "@mui/material/Box";
 
 function Router() {
   return (
