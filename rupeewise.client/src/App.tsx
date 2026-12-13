@@ -1,7 +1,7 @@
 import './App.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Header from './Components/Header';
-import AppRoute from './Components/AppRoute';
+import Router from './Components/Router';
 import Footer from './Components/Footer';
 import Toaster from './Components/Toaster';
 
@@ -14,7 +14,7 @@ function App() {
     <>
       <Toaster />
       <Header />
-      <AppRoute />
+      <Router />
       <Footer />
     </>
   );
