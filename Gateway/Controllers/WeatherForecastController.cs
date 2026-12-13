@@ -1,7 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Gateway.Controllers
 {
+    [Authorize(Roles = "user")]
     [ApiController]
     [Route("[controller]")]
     public class WeatherForecastController : ControllerBase
