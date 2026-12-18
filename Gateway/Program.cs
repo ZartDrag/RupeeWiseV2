@@ -62,7 +62,14 @@ builder.Services.AddAuthentication(options =>
     });
 
 // Add Authorization policies
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("RequireAuth", policy => policy.RequireAuthenticatedUser());
+});
+
+// Add YARP Services
+builder.Services.AddReverseProxy()
+    .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
 var app = builder.Build();
 
@@ -79,6 +86,8 @@ app.UseCors("AllowGatewayUI");
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapReverseProxy();
 
 app.MapControllers();
 
