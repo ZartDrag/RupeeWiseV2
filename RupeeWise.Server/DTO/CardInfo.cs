@@ -24,7 +24,7 @@ namespace RupeeWise.Server.DTO
         [Required]
         public double? Limit { get; set; }
         [Required]
-        public int? BillingCycle { get; set; }
+        public int? BillingCycle { get; set; } // todo: Update to datetime
         public double? AvailableLimit { get; set; }
     }
 }
