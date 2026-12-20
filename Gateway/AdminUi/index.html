@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RupeeWise platform admin</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header>
+    <div>
+      <p class="eyebrow">Platform admin</p>
+      <h1>RupeeWise gateway</h1>
+    </div>
+    <div class="who">
+      <span id="admin-name">Signed in</span>
+      <button id="logout" type="button">Sign out</button>
+    </div>
+  </header>
+  <p id="status" role="status"></p>
+  <main>
+    <section>
+      <h2>Users</h2>
+      <form id="user-search">
+        <input id="user-query" name="search" placeholder="Search username or email" autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+      <form id="user-create">
+        <input name="username" placeholder="Username" required autocomplete="off">
+        <input name="email" type="email" placeholder="Email" autocomplete="off">
+        <input name="firstName" placeholder="First name" autocomplete="off">
+        <input name="lastName" placeholder="Last name" autocomplete="off">
+        <input name="password" type="password" placeholder="Password" required autocomplete="new-password">
+        <button type="submit">Create user</button>
+      </form>
+      <div id="users"></div>
+    </section>
+    <section>
+      <h2>Products</h2>
+      <form id="product-create">
+        <input name="code" placeholder="Code" required autocomplete="off">
+        <input name="name" placeholder="Name" required autocomplete="off">
+        <button type="submit">Register product</button>
+      </form>
+      <div id="products"></div>
+    </section>
+    <section>
+      <h2>Entitlements</h2>
+      <p id="selected-user">Select a user.</p>
+      <form id="grant-form">
+        <input id="grant-user" name="userId" placeholder="User id" required>
+        <input id="grant-product" name="productCode" value="rupeewise" required>
+        <select name="role">
+          <option value="user">user</option>
+          <option value="admin">admin</option>
+        </select>
+        <input name="reason" placeholder="Reason (optional)">
+        <button type="submit">Grant</button>
+        <button id="revoke" type="button">Revoke</button>
+      </form>
+      <div id="entitlements"></div>
+    </section>
+    <section>
+      <h2>Audit</h2>
+      <form id="audit-search">
+        <input id="audit-query" name="search" placeholder="Search action, product, or reason" autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+      <div id="audit"></div>
+    </section>
+  </main>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

@@ -1,57 +1,64 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RupeeWise.Server.DAO;
 using RupeeWise.Server.DTO;
 using RupeeWise.Server.Interfaces;
 using RupeeWise.Server.Repository;
+using System.Net;
 
 namespace RupeeWise.Server.Commands
 {
     public class ExpenseCommands(IRepository repository, ICardCommands cardCommands, IBankCommands bankCommands, ICashCommands cashCommands ) : IExpenseCommands
     {
-        public async Task<int> AddExpenseInfoAsync(ExpenseInfo expenseInfo)
+        public Task<int> AddExpenseInfoAsync(ExpenseInfo expenseInfo)
         {
-            ExpenseMaster newExpense = new ExpenseMaster(expenseInfo);
-            await repository.InsertExpenseInfoAsync(newExpense);
-            
-            await (expenseInfo.PaymentMethod switch
+            return repository.ExecuteInTransactionAsync(async () =>
             {
-                PaymentMethod.Card => HandleCardExpense(expenseInfo),
-                PaymentMethod.Bank => HandleBankExpense(expenseInfo),
-                _ => HandleCashExpense(expenseInfo)
-            });
+                await EnsureOwnedSourcesAsync(expenseInfo);
+                ExpenseMaster newExpense = new ExpenseMaster(expenseInfo);
+                await repository.InsertExpenseInfoAsync(newExpense);
 
-            await repository.SaveAsync();
-            return newExpense.Id;
+                await (expenseInfo.PaymentMethod switch
+                {
+                    PaymentMethod.Card => HandleCardExpense(expenseInfo),
+                    PaymentMethod.Bank => HandleBankExpense(expenseInfo),
+                    _ => HandleCashExpense(expenseInfo)
+                });
+
+                await repository.SaveAsync();
+                return newExpense.Id;
+            });
         }
 
-        public async Task DeleteExpenseInfoAsync(int expenseId, bool updateAmount)
+        public Task DeleteExpenseInfoAsync(int expenseId, bool updateAmount)
         {
-            if(updateAmount == true)
+            return repository.ExecuteInTransactionAsync(async () =>
             {
-                ExpenseMaster? expense = await repository.GetTrackedExpenseMasterQueryable().Where(e => e.Id == expenseId).FirstOrDefaultAsync();
-                if(expense != null)
+                if (updateAmount == true)
                 {
-                    repository.RemoveExpense(expense);
-
-                    await (expense.PaymentMethod switch
+                    ExpenseMaster? expense = await repository.GetTrackedExpenseMasterQueryable().Where(e => e.Id == expenseId).FirstOrDefaultAsync();
+                    if (expense != null)
                     {
-                        PaymentMethod.Card => HandleCardExpense(new ExpenseInfo(expense), true),
-                        PaymentMethod.Bank => HandleBankExpense(new ExpenseInfo(expense), true),
-                        _ => HandleCashExpense(new ExpenseInfo(expense), true)
-                    });
+                        repository.RemoveExpense(expense);
 
-                    await repository.SaveAsync();
+                        await (expense.PaymentMethod switch
+                        {
+                            PaymentMethod.Card => HandleCardExpense(new ExpenseInfo(expense), true),
+                            PaymentMethod.Bank => HandleBankExpense(new ExpenseInfo(expense), true),
+                            _ => HandleCashExpense(new ExpenseInfo(expense), true)
+                        });
+
+                        await repository.SaveAsync();
+                    }
+                    else
+                    {
+                        throw new RupeeWiseException(HttpStatusCode.BadRequest, $"DeleteExpenseInfoAsync: Expense with the '{expenseId}' expenseId doest exists");
+                    }
                 }
                 else
                 {
-                    throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"DeleteExpenseInfoAsync: Expense with the '{expenseId}' expenseId doest exists");
+                    await repository.DeleteExpenseAsync(expenseId);
                 }
-            }
-            else
-            {
-                await repository.DeleteExpenseAsync(expenseId);
-            }
-            
+            });
         }
 
         public async Task HandleCardExpense(ExpenseInfo expenseInfo, bool isExpenseDeleted = false)
@@ -92,6 +99,35 @@ namespace RupeeWise.Server.Commands
             else
             {
                 await cashCommands.DeductCashAsync(cashReq, false);
+            }
+        }
+
+        private async Task EnsureOwnedSourcesAsync(ExpenseInfo expenseInfo)
+        {
+            if (expenseInfo.PaymentId is null || expenseInfo.ExpenseGroupId is null || expenseInfo.PaymentMethod is null)
+            {
+                throw new RupeeWiseException(HttpStatusCode.BadRequest, "AddExpenseInfoAsync: Payment and expense group are required.");
+            }
+
+            int paymentId = expenseInfo.PaymentId.Value;
+            bool paymentOwned = await (expenseInfo.PaymentMethod.Value switch
+            {
+                PaymentMethod.Card => repository.GetCardMasterQueryable().AnyAsync(card => card.Id == paymentId),
+                PaymentMethod.Bank => repository.GetBankMasterQueryable().AnyAsync(bank => bank.Id == paymentId),
+                PaymentMethod.Cash => repository.GetCashMasterQueryable().AnyAsync(cash => cash.Id == paymentId),
+                _ => Task.FromResult(false)
+            });
+
+            if (!paymentOwned)
+            {
+                throw new RupeeWiseException(HttpStatusCode.BadRequest, $"AddExpenseInfoAsync: Payment with the '{paymentId}' paymentId does not exist");
+            }
+
+            int groupId = expenseInfo.ExpenseGroupId.Value;
+            bool groupOwned = await repository.GetExpenseGroupMasterQueryable().AnyAsync(group => group.Id == groupId);
+            if (!groupOwned)
+            {
+                throw new RupeeWiseException(HttpStatusCode.BadRequest, $"AddExpenseInfoAsync: Expense group with the '{groupId}' expenseGroupId does not exist");
             }
         }
     }

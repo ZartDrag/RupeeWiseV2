@@ -1,6 +1,6 @@
 import { fileURLToPath, URL } from 'node:url';
 
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import plugin from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
@@ -30,26 +30,48 @@ if (!fs.existsSync(certFilePath) || !fs.existsSync(keyFilePath)) {
     }
 }
 
-const target = env.ASPNETCORE_HTTPS_PORT ? `https://localhost:${env.ASPNETCORE_HTTPS_PORT}` :
-    env.ASPNETCORE_URLS ? env.ASPNETCORE_URLS.split(';')[0] : 'https://localhost:7105';
+// Runs before any React component module. The HTML preamble is missing when this
+// page is not served by Vite's index transform, and the refresh check in each
+// component then throws.
+function devRefreshPreamble(): Plugin {
+    const virtualId = '/@refresh-preamble';
+    const resolvedId = '\0refresh-preamble';
+    return {
+        name: 'dev-refresh-preamble',
+        resolveId(id) {
+            if (id === virtualId) return resolvedId;
+        },
+        load(id) {
+            if (id !== resolvedId) return;
+            if (!this.meta.watchMode) return 'export {}';
+            return [
+                'import { injectIntoGlobalHook } from "/@react-refresh";',
+                'injectIntoGlobalHook(window);',
+                'window.$RefreshReg$ = () => {};',
+                'window.$RefreshSig$ = () => (type) => type;',
+                'export {};',
+            ].join('\n');
+        },
+    };
+}
 
 // https://vitejs.dev/config/
 export default defineConfig({
-    plugins: [plugin()],
+    plugins: [devRefreshPreamble(), plugin()],
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./src', import.meta.url))
         }
     },
     server: {
-        proxy: {
-            '^/api': {
-                target,
-                secure: false,
-                changeOrigin: true
-            }
-        },
         port: 5173,
+        strictPort: true,
+        origin: "https://localhost:7006",
+        hmr: {
+            protocol: "wss",
+            host: "localhost",
+            clientPort: 7006,
+        },
         https: {
             key: fs.readFileSync(keyFilePath),
             cert: fs.readFileSync(certFilePath),

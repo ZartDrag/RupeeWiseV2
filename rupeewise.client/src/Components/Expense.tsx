@@ -7,11 +7,14 @@ import {
   CardContent,
   Typography,
 } from "@mui/material";
+import { useState } from "react";
 import type { ExpenseData } from "./ViewExpenses";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAngleDown } from "@fortawesome/free-solid-svg-icons";
 
-function Expense(prop: ExpenseData) {
+function Expense(prop: ExpenseData & { onDelete: (expenseId: number, updateAmount: boolean) => void }) {
+  const [confirming, setConfirming] = useState(false);
+  const [reverseBalance, setReverseBalance] = useState(true);
   const paymentRendering = (paymentMethod: string, payment: any) => {
     switch (paymentMethod) {
       case "Card":
@@ -175,6 +178,34 @@ function Expense(prop: ExpenseData) {
               </AccordionDetails>
             </Accordion>
           </Box>
+          {confirming ? (
+            <Box sx={{ mt: 2, textAlign: "left" }}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={reverseBalance}
+                  onChange={(event) => setReverseBalance(event.target.checked)}
+                />{" "}
+                Reverse the balance
+              </label>
+              <Box sx={{ display: "flex", gap: 1, mt: 1 }}>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={() => prop.onDelete(prop.id, reverseBalance)}
+                >
+                  Delete
+                </button>
+                <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => setConfirming(false)}>
+                  Cancel
+                </button>
+              </Box>
+            </Box>
+          ) : (
+            <button type="button" className="btn btn-outline-danger btn-sm mt-3" onClick={() => setConfirming(true)}>
+              Delete
+            </button>
+          )}
         </CardContent>
       </Card>
     </Box>

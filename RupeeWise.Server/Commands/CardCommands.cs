@@ -64,7 +64,12 @@ namespace RupeeWise.Server.Commands
             logger.LogDebug("AddCardInfoAsync inserted new card with CardNumber {CardNumber}", newCard.CardNumber);
         }
 
-        public async Task<double> CardRepaymentAsync(CardRepayRequest cardRepayRequest)
+        public Task<double> CardRepaymentAsync(CardRepayRequest cardRepayRequest)
+        {
+            return repository.ExecuteInTransactionAsync(() => RepayCardAsync(cardRepayRequest));
+        }
+
+        private async Task<double> RepayCardAsync(CardRepayRequest cardRepayRequest)
         {
             CardMaster? card = await repository.GetTrackedCardMasterQueryable().Where(c => c.CardNumber == cardRepayRequest.CardNumber).FirstOrDefaultAsync();
             if(card != null)
@@ -93,7 +98,12 @@ namespace RupeeWise.Server.Commands
             }
         }
 
-        public async Task<double> ConsumeCardLimitAsync(CardRepayRequest cardRepayRequest)
+        public Task<double> ConsumeCardLimitAsync(CardRepayRequest cardRepayRequest)
+        {
+            return repository.ExecuteInTransactionAsync(() => ConsumeCardAsync(cardRepayRequest));
+        }
+
+        private async Task<double> ConsumeCardAsync(CardRepayRequest cardRepayRequest)
         {
             CardMaster? card = await repository.GetTrackedCardMasterQueryable().Where(c => c.CardNumber == cardRepayRequest.CardNumber).FirstOrDefaultAsync();
             if (card != null)

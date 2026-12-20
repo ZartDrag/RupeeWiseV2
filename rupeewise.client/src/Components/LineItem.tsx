@@ -1,4 +1,4 @@
-import { useContext, useState, type JSX } from "react";
+import { useContext, useState } from "react";
 import {
   entityTypeMap,
   type entityEnum,
@@ -32,8 +32,8 @@ export const ExpandIcon = () => {
           backgroundColor: "transparent",
         },
       }}
-      onClick={(e) => {
-        setExpanded((e) => !e);
+      onClick={() => {
+        setExpanded((current) => !current);
       }}
     >
       <FontAwesomeIcon

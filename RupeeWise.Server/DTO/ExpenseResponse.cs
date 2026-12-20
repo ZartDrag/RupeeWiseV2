@@ -9,6 +9,7 @@ namespace RupeeWise.Server.DTO
 
         public ExpenseResponse(ExpenseMaster expenseMaster)
         {
+            Id = expenseMaster.Id;
             Name = expenseMaster.Name;
             Amount = expenseMaster.Amount;
             Date = expenseMaster.Date;
@@ -17,6 +18,7 @@ namespace RupeeWise.Server.DTO
             Payment = expenseMaster.Payment;
             ExpenseGroup = expenseMaster.ExpenseGroup;
         }
+        public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public decimal? Amount { get; set; }
         public DateOnly? Date { get; set; }

@@ -1,10 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RupeeWise.Server.DTO;
 using RupeeWise.Server.Interfaces;
-using System.Reflection.Metadata.Ecma335;
 
 namespace RupeeWise.Server.Controllers
 {
+    [Authorize(Policy = "RequireRupeeWise")]
     [ApiController]
     [Route("api/[controller]")]
     public class CashController(ICashCommands cashCommands, ICashQueries cashQueries) : Controller

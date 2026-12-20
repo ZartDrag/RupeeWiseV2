@@ -32,40 +32,44 @@ namespace RupeeWise.Server.Commands
            
         }
 
-        public async Task<double> AddCashAsync(CashRequest cashRequest, bool saveChanges = true)
+        public Task<double> AddCashAsync(CashRequest cashRequest, bool saveChanges = true)
         {
-            CashMaster? cashMaster = await repository.GetTrackedCashMasterQueryable().Where(c => c.Id == cashRequest.Id).FirstOrDefaultAsync();
-            if(cashMaster != null)
-            {
-                cashMaster.Amount += (double)cashRequest.Amount!;
-                if(saveChanges)
-                {
-                    await repository.SaveAsync();
-                }
-                return cashMaster.Amount;
-            }
-            else
-            {
-                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"AddCashAsync: Card with the '{cashRequest.Id}' cash ID doest exists");
-            }
+            return saveChanges
+                ? repository.ExecuteInTransactionAsync(() => ChangeCashAsync(cashRequest, add: true, saveChanges: true))
+                : ChangeCashAsync(cashRequest, add: true, saveChanges: false);
         }
 
-        public async Task<double> DeductCashAsync(CashRequest cashRequest, bool saveChanges = true)
+        public Task<double> DeductCashAsync(CashRequest cashRequest, bool saveChanges = true)
+        {
+            return saveChanges
+                ? repository.ExecuteInTransactionAsync(() => ChangeCashAsync(cashRequest, add: false, saveChanges: true))
+                : ChangeCashAsync(cashRequest, add: false, saveChanges: false);
+        }
+
+        private async Task<double> ChangeCashAsync(CashRequest cashRequest, bool add, bool saveChanges)
         {
             CashMaster? cashMaster = await repository.GetTrackedCashMasterQueryable().Where(c => c.Id == cashRequest.Id).FirstOrDefaultAsync();
-            if (cashMaster != null)
+            if (cashMaster == null)
             {
-                cashMaster.Amount -= (double)cashRequest.Amount!;
-                if (saveChanges)
-                {
-                    await repository.SaveAsync();
-                }
-                return cashMaster.Amount;
+                string action = add ? "AddCashAsync" : "DeductCashAsync";
+                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"{action}: Card with the '{cashRequest.Id}' cash ID doest exists");
+            }
+
+            if (add)
+            {
+                cashMaster.Amount += (double)cashRequest.Amount!;
             }
             else
             {
-                throw new RupeeWiseException(System.Net.HttpStatusCode.BadRequest, $"DeductCashAsync: Card with the '{cashRequest.Id}' cash ID doest exists");
+                cashMaster.Amount -= (double)cashRequest.Amount!;
             }
+
+            if (saveChanges)
+            {
+                await repository.SaveAsync();
+            }
+
+            return cashMaster.Amount;
         }
     }
 }

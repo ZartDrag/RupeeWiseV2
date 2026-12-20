@@ -1,13 +1,71 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RupeeWise.Server.DAO;
+using System.Net;
 
 namespace RupeeWise.Server.Repository
 {
-    public class Repository(RupeeWiseDbContext _dbContext) : IRepository
+    public class Repository(RupeeWiseDbContext _dbContext, ILogger<Repository> _logger) : IRepository
     {
-        public Task SaveAsync()
+        public async Task SaveAsync()
         {
-            return _dbContext.SaveChangesAsync();
+            try
+            {
+                await _dbContext.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                _logger.LogWarning("Balance update conflict");
+                throw new RupeeWiseException(HttpStatusCode.Conflict, "The balance was updated by another request.");
+            }
+        }
+
+        public Task ExecuteInTransactionAsync(Func<Task> action)
+        {
+            return ExecuteInTransactionAsync(async () =>
+            {
+                await action();
+                return true;
+            });
+        }
+
+        public async Task<T> ExecuteInTransactionAsync<T>(Func<Task<T>> action)
+        {
+            var strategy = _dbContext.Database.CreateExecutionStrategy();
+            return await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+                try
+                {
+                    var result = await action();
+                    await transaction.CommitAsync();
+                    return result;
+                }
+                catch (Exception)
+                {
+                    try
+                    {
+                        await transaction.RollbackAsync();
+                    }
+                    catch (Exception rollbackException)
+                    {
+                        _logger.LogWarning(rollbackException, "Transaction rollback failed");
+                    }
+
+                    _dbContext.ChangeTracker.Clear();
+                    throw;
+                }
+            });
+        }
+
+        public Task<bool> HasUserOnboardingAsync()
+        {
+            return _dbContext.UserOnboardings.AnyAsync();
+        }
+
+        public Task InsertUserOnboardingAsync(UserOnboarding onboarding)
+        {
+            _dbContext.UserOnboardings.Add(onboarding);
+            return Task.CompletedTask;
         }
 
         //Card
@@ -101,9 +159,9 @@ namespace RupeeWise.Server.Repository
             await _dbContext.CashMasters.Where(c=> c.Id == cashId).ExecuteDeleteAsync(); 
         }
 
-        public async Task<CashMaster?> FindCashAsync(int cashId)
+        public Task<CashMaster?> FindCashAsync(int cashId)
         {
-            return await _dbContext.CashMasters.FindAsync(cashId);
+            return _dbContext.CashMasters.FirstOrDefaultAsync(cash => cash.Id == cashId);
         }
         public void RemoveCash(CashMaster cash)
         {

@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RupeeWise.Server.DTO;
 using RupeeWise.Server.Interfaces;
 using static RupeeWise.Server.DTO.BankRequests;
 
 namespace RupeeWise.Server.Controllers
 {
+    [Authorize(Policy = "RequireRupeeWise")]
     [ApiController]
     [Route("api/[controller]")]
     public class BankController(IBankCommands bankCommands, IBankQueries bankQueries, ILogger<BankController> logger) : Controller
