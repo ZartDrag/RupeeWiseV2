@@ -18,6 +18,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RupeeWise.Server.Tests", "R
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gateway.Tests", "Gateway.Tests\Gateway.Tests.csproj", "{EF8453A6-F761-45F7-A1A6-5A7753EA65C8}"
 EndProject
+Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "platform.client", "platform.client\platform.client.esproj", "{76C6A6CE-396B-4EF7-B0AE-2531B63D8C9D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -86,6 +88,12 @@ Global
 		{EF8453A6-F761-45F7-A1A6-5A7753EA65C8}.Release|x64.Build.0 = Release|Any CPU
 		{EF8453A6-F761-45F7-A1A6-5A7753EA65C8}.Release|x86.ActiveCfg = Release|Any CPU
 		{EF8453A6-F761-45F7-A1A6-5A7753EA65C8}.Release|x86.Build.0 = Release|Any CPU
+		{76C6A6CE-396B-4EF7-B0AE-2531B63D8C9D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{76C6A6CE-396B-4EF7-B0AE-2531B63D8C9D}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{76C6A6CE-396B-4EF7-B0AE-2531B63D8C9D}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{76C6A6CE-396B-4EF7-B0AE-2531B63D8C9D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{76C6A6CE-396B-4EF7-B0AE-2531B63D8C9D}.Release|x64.ActiveCfg = Release|Any CPU
+		{76C6A6CE-396B-4EF7-B0AE-2531B63D8C9D}.Release|x86.ActiveCfg = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

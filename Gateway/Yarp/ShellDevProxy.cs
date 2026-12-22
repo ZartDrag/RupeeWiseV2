@@ -49,6 +49,11 @@ public sealed class ShellDevTransformer : HttpTransformer
 
 public static class ShellDevProxy
 {
+    public static string ShellDist(IWebHostEnvironment environment)
+    {
+        return Path.GetFullPath(Path.Combine(environment.ContentRootPath, "..", "platform.client", "dist"));
+    }
+
     private static async Task<bool> ServeWebRootFile(HttpContext context, string webRoot, PathString path)
     {
         var relative = path.Value?.TrimStart('/') ?? "";
@@ -95,6 +100,7 @@ public static class ShellDevProxy
 
                 if (path.StartsWithSegments("/api")
                     || path.StartsWithSegments("/bff")
+                    || path.StartsWithSegments("/admin.html")
                     || path.StartsWithSegments("/swagger")
                     || path.StartsWithSegments("/health")
                     || path.StartsWithSegments("/ready")
@@ -124,7 +130,7 @@ public static class ShellDevProxy
             return;
         }
 
-        var dist = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "rupeewise.client", "dist"));
+        var dist = ShellDist(app.Environment);
         if (!Directory.Exists(dist))
         {
             app.MapFallback(() => Results.Text("Shell build was not found.", statusCode: StatusCodes.Status404NotFound))

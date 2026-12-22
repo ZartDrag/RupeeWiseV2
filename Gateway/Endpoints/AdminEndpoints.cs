@@ -4,9 +4,11 @@ using Duende.AccessTokenManagement.OpenIdConnect;
 using Gateway.Auth;
 using Gateway.Entitlements;
 using Gateway.Observability;
+using Gateway.Yarp;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.RateLimiting;
 using Serilog.Context;
+using Yarp.ReverseProxy.Forwarder;
 
 namespace Gateway.Endpoints;
 
@@ -46,11 +48,32 @@ public static class AdminEndpoints
             return Results.Content(html, "text/html");
         }).AllowAnonymous();
 
-        app.MapGet("/admin", (IWebHostEnvironment environment) =>
+        if (app.Environment.IsDevelopment())
         {
-            var path = Path.Combine(environment.ContentRootPath, "AdminUi", "index.html");
-            return Results.File(path, "text/html");
-        }).RequireAuthorization("RequirePlatformAdmin").RequireRateLimiting(RateLimitPolicies.Admin);
+            app.MapGet("/admin", async (HttpContext context, IHttpForwarder forwarder, ShellDevForwarderClient client) =>
+            {
+                context.Request.Path = "/admin.html";
+                await forwarder.SendAsync(
+                    context,
+                    ShellDevForwarderClient.Destination,
+                    client.Invoker,
+                    new ForwarderRequestConfig(),
+                    new ShellDevTransformer());
+            }).RequireAuthorization("RequirePlatformAdmin").RequireRateLimiting(RateLimitPolicies.Admin);
+        }
+        else
+        {
+            app.MapGet("/admin", (IWebHostEnvironment environment) =>
+            {
+                var path = Path.Combine(ShellDevProxy.ShellDist(environment), "admin.html");
+                if (!File.Exists(path))
+                {
+                    return Results.Text("Admin build was not found.", statusCode: StatusCodes.Status404NotFound);
+                }
+
+                return Results.File(path, "text/html");
+            }).RequireAuthorization("RequirePlatformAdmin").RequireRateLimiting(RateLimitPolicies.Admin);
+        }
 
         var admin = app.MapGroup("/api/admin")
             .RequireAuthorization("RequirePlatformAdmin")

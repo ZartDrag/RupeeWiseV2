@@ -332,7 +332,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 if (!app.Environment.IsDevelopment())
 {
-    var shellDist = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "rupeewise.client", "dist"));
+    var shellDist = ShellDevProxy.ShellDist(app.Environment);
     if (Directory.Exists(shellDist))
     {
         app.UseStaticFiles(new StaticFileOptions

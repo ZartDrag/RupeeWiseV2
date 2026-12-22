@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { loginRedirect } from "../api/http";
+import { loginRedirect } from "../../../rupeewise.client/src/api/http";
 
 export type Session = {
   userId: string | null;
@@ -58,10 +58,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   if (failed) {
     return (
       <div className="shell">
-        <main className="shell-main container py-5">
-          <h1>Account unavailable</h1>
-          <p>The sign-in service did not return an account.</p>
-          <a href="/bff/login?returnUrl=%2F">Sign in</a>
+        <main className="shell-main">
+          <div className="portal-status-card">
+            <h1 className="portal-title">Account unavailable</h1>
+            <p>The sign-in service did not return an account.</p>
+            <a className="portal-open" href="/bff/login?returnUrl=%2F">Sign in</a>
+          </div>
         </main>
       </div>
     );
@@ -70,8 +72,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   if (!session) {
     return (
       <div className="shell">
-        <main className="shell-main container py-5">
-          <p>Loading your account…</p>
+        <main className="shell-main">
+          <p className="portal-status">Loading your account…</p>
         </main>
       </div>
     );

@@ -11,7 +11,7 @@ Postgres is required. The Gateway uses `GatewayDb` for sessions, the product cat
 ## Prerequisites
 
 - .NET 8 SDK
-- Node.js and npm, for `rupeewise.client`
+- Node.js and npm, for `platform.client`
 - Rancher Desktop, with the container engine set to **dockerd** (Moby)
 - PostgreSQL on `localhost:5432`, with databases `GatewayDb` and `RupeeWiseDb`
 
@@ -132,7 +132,7 @@ Use the launch profiles below. `--no-launch-profile` ignores the URLs in `launch
 
 `RupeeWise.Server` must listen on `https://localhost:7105`. The Gateway forwards to that address. The server redirects HTTP to HTTPS, so the `http` profile on port 5029 is the wrong target.
 
-Its launch profile would also start `rupeewise.client`. Turn that off and start Vite yourself in the next section:
+Its launch profile would also start `platform.client`. Turn that off and start Vite yourself in the next section:
 
 ```powershell
 dotnet run --project .\RupeeWise.Server\RupeeWise.Server.csproj --launch-profile https -p:SpaProxyLaunchEnabled=false
@@ -152,15 +152,15 @@ This listens on `https://localhost:7006` and `http://localhost:5064`. The profil
 
 ### Shell (Vite)
 
-Run this from `rupeewise.client`. The repository root `package.json` has no `dev` script.
+Run this from `platform.client`. That project is the shared shell. `rupeewise.client` is the RupeeWise product source, and the shell loads it. The repository root `package.json` has no `dev` script.
 
 ```powershell
-cd .\rupeewise.client
+cd .\platform.client
 npm ci
 npm run dev
 ```
 
-`npm ci` is only needed the first time, and again after dependencies change. Vite listens on `https://localhost:5173`. Leave that address out of the browser. The Gateway forwards page requests to it, and the hot-reload socket uses port 7006.
+`npm ci` is only needed the first time, and again after dependencies change. Vite listens on `https://localhost:5173`. Leave that address out of the browser. The Gateway forwards page requests to it, and the hot-reload socket uses port 7006. `GET /admin` still requires a platform admin and serves `platform.client/admin.html` through this same dev server.
 
 ## 7. Check the login
 
@@ -207,8 +207,8 @@ A successful payment-methods call shows:
 | `/admin` returns 403 | The signed-in account does not have the `gateway-admin` client role `platform-admin`. The response body is empty. Assign that role in the Keycloak console. |
 | `POST /bff/logout` returns 403 | The request is missing `X-CSRF: 1`. |
 | Sign-in returns 429 | Login is limited to 10 requests per 60 seconds for the same address. Wait for `Retry-After`. The other limits are in [runbook.md](runbook.md). |
-| The shell is blank, or `npm run dev` is missing | Run `npm run dev` from `rupeewise.client`. The repository root has no `dev` script. |
+| The shell is blank, or `npm run dev` is missing | Run `npm run dev` from `platform.client`. `rupeewise.client` is the product source and does not start the shell. The repository root has no `dev` script. |
 | The process listens on port 5000 | The launch profile was skipped. Start the host again with the `https` profile in step 6. |
 | The Gateway returns 502, or the browser is sent to port 7105 | `RupeeWise.Server` is not listening on `https://localhost:7105`. Start it with the `https` profile. |
 | `GET /ready` returns 503 | A dependency in that host's readiness check failed, or Keycloak discovery took longer than 2 seconds. Retry once while Keycloak, Postgres, and the expense API are up. `GET /health` can still be 200. The body is the text `Unhealthy`. |
-| A browser tab opens on port 5173 or on Swagger | The app address is `https://localhost:7006/`. The `https` profiles open Swagger, and the server profile can start Vite. The `dotnet run` command in step 6 sets `SpaProxyLaunchEnabled=false` so the server does not open a second browser. |
+| A browser tab opens on port 5173 or on Swagger | The app address is `https://localhost:7006/`. The `https` profiles open Swagger, and the server profile can start Vite from `platform.client`. The `dotnet run` command in step 6 sets `SpaProxyLaunchEnabled=false` so the server does not open a second browser. |

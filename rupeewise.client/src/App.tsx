@@ -7,7 +7,7 @@ import Router from "./Components/Router";
 import Footer from "./Components/Footer";
 import Toaster from "./Components/Toaster";
 import { callToast } from "./Components/Toaster";
-import AccessRequired from "./shell/AccessRequired";
+import AccessRequired from "../../platform.client/src/shell/AccessRequired";
 
 let bootstrapStarted = false;
 
