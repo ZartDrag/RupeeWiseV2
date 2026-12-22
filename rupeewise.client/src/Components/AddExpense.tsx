@@ -3,9 +3,103 @@ import Col from 'react-bootstrap/Col';
 import Form from 'react-bootstrap/Form';
 import Row from 'react-bootstrap/Row';
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { useForm } from "react-hook-form"
 import { callToast } from './Toaster';
+import { errorMessage, http } from "../api/http";
+import type { ExpenseData } from "./ViewExpenses";
+
+type BankRow = { id: number; bankName: string; accountNumber: string; balance: number };
+type CardRow = { id: number; name: string; cardNumber: string; availableLimit: number; limit: number };
+type CashRow = { id: number; amount: number };
+
+function SourcePreview({ paymentMethod, paymentId }: { paymentMethod?: number; paymentId?: number }) {
+  const [balance, setBalance] = useState("Select a payment source to see its balance.");
+  const [recent, setRecent] = useState<ExpenseData[]>([]);
+
+  useEffect(() => {
+    const method = Number(paymentMethod);
+    const id = Number(paymentId);
+    if (!method || !id) {
+      setBalance("Select a payment source to see its balance.");
+      setRecent([]);
+      return;
+    }
+
+    let cancelled = false;
+    const listUrl = method === 1
+      ? "/api/rupeewise/Expense/GetCardExpensesInfo"
+      : method === 2
+        ? "/api/rupeewise/Expense/GetBankExpensesInfo"
+        : "/api/rupeewise/Expense/GetCashExpensesInfo";
+
+    const load = async () => {
+      try {
+        if (method === 1) {
+          const cards = await http.get<CardRow[]>("/api/rupeewise/Card/GetAllCardsInfo");
+          const card = cards.data.find((item) => item.id === id);
+          if (!cancelled) {
+            setBalance(card
+              ? `${card.name} available limit: ${card.availableLimit}`
+              : "That card is no longer available.");
+          }
+        } else if (method === 2) {
+          const banks = await http.get<BankRow[]>("/api/rupeewise/Bank/GetAllBanksInfo");
+          const bank = banks.data.find((item) => item.id === id);
+          if (!cancelled) {
+            setBalance(bank
+              ? `${bank.bankName} balance: ${bank.balance}`
+              : "That bank account is no longer available.");
+          }
+        } else {
+          const wallets = await http.get<CashRow[]>("/api/rupeewise/Cash/GetCashInfo");
+          const wallet = wallets.data.find((item) => item.id === id);
+          if (!cancelled) {
+            setBalance(wallet
+              ? `Cash balance: ${wallet.amount}`
+              : "That cash wallet is no longer available.");
+          }
+        }
+
+        const expenses = await http.get<ExpenseData[]>(listUrl);
+        if (!cancelled) {
+          setRecent(expenses.data.filter((expense) => {
+            const payment = expense.payment as { id?: number } | undefined;
+            return payment?.id === id;
+          }).slice(0, 5));
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setBalance(errorMessage(error));
+          setRecent([]);
+        }
+      }
+    };
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [paymentMethod, paymentId]);
+
+  return (
+    <div className="card">
+      <div className="card-body text-start">
+        <h2 className="h5">Source</h2>
+        <p>{balance}</p>
+        <h3 className="h6">Recent expenses</h3>
+        {recent.length === 0 ? (
+          <p className="mb-0">No recent expenses for this source.</p>
+        ) : (
+          <ul className="mb-0">
+            {recent.map((expense) => (
+              <li key={expense.id}>{expense.name}: {expense.amount} on {expense.date}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function AddExpense() {
 
@@ -24,8 +118,7 @@ export default function AddExpense() {
     handleSubmit,
     watch,
     reset,
-    setError,
-    formState: { isSubmitting, errors },
+    formState: { isSubmitting },
   } = useForm<ExpenseFormData>()
 
   const [PaymentTypes, SetPaymentTypes] = useState<Record<string, number>>({});
@@ -35,36 +128,23 @@ export default function AddExpense() {
   const [PaymentOptions, SetPaymentOptions] = useState<Record<number, string>>({});
 
   const paymentMethod = watch("paymentMethod");
-
-  const errorToast = (error: unknown) => {
-    if (axios.isAxiosError(error)) {
-      setError("root", {
-        type: "server",
-        message: error.response?.data?.message || "Something went wrong",
-      });
-    } else {
-      setError("root", {
-        type: "unknown",
-        message: "Unexpected error",
-      });
-    }
-  }
+  const paymentId = watch("paymentId");
 
   const fetchPaymentTypes = async () => {
     try {
-      const res = await axios.get("/api/Expense/GetPaymentMethods");
+      const res = await http.get<Record<string, number>>("/api/rupeewise/Expense/GetPaymentMethods");
       SetPaymentTypes(res.data);
     } catch (error) {
-      errorToast(error);
+      callToast("error", errorMessage(error));
     }
   };
 
   const fetchExpenseCategories = async () => {
     try {
-      const res = await axios.get("/api/ExpenseGroup/GetExpenseCategories");
+      const res = await http.get<Record<number, string>>("/api/rupeewise/ExpenseGroup/GetExpenseCategories");
       SetExpenseCategories(res.data);
     } catch (error) {
-      errorToast(error);
+      callToast("error", errorMessage(error));
     }
   };
 
@@ -75,14 +155,14 @@ export default function AddExpense() {
     }
 
     try {
-      const res = await axios.get("/api/Expense/GetPaymentSources", {
+      const res = await http.get<Record<number, string>>("/api/rupeewise/Expense/GetPaymentSources", {
         params: {
           paymentMethod,
         },
       });
       SetPaymentOptions(res.data);
     } catch (error) {
-      errorToast(error);
+      callToast("error", errorMessage(error));
     }
   };
 
@@ -96,33 +176,23 @@ export default function AddExpense() {
   }, [paymentMethod]);
 
   const onSubmit = async (data: ExpenseFormData) => {
-    console.log(data);
     try {
-      await axios.post("/api/Expense/AddExpenseInfo", data);
+      await http.post("/api/rupeewise/Expense/AddExpenseInfo", data);
       reset();
       callToast("success", "Expense added successfully");
     } catch (error) {
-      errorToast(error);
+      callToast("error", errorMessage(error));
     }
   };
 
-  errors.root && callToast("error", errors.root.message as string);
-
   return (
-    <div className="container">
-      <div className="row">
-        <div
-          className="col-md-6 position-absolute start-0"
-          style={{ top: "150px" }}
-        >
-          This section will be updated soooooooooon
+    <div className="container py-4">
+      <div className="row g-4">
+        <div className="col-md-5">
+          <SourcePreview paymentMethod={paymentMethod} paymentId={paymentId} />
         </div>
-        <div
-          className="col-md-6 position-absolute start-50"
-          style={{ top: "100px" }}
-        >
+        <div className="col-md-7">
           <Form
-            style={{ width: "70%", marginLeft: "150px" }}
             className="text-start"
             onSubmit={handleSubmit(onSubmit)}
           >
@@ -166,7 +236,7 @@ export default function AddExpense() {
 
             {Number(paymentMethod) > 0 && (<Form.Group className="mb-3" controlId="PaymentOption">
               <Form.Label>Payment Option</Form.Label>
-              <Form.Select defaultValue="" required {...register("paymentId")}>
+              <Form.Select defaultValue="" required {...register("paymentId", { valueAsNumber: true })}>
                 <option value="" disabled>Choose...</option>
                 {Object.entries(PaymentOptions).map(([key, value]) => (
                   <option key={key} value={key}>{value}</option>

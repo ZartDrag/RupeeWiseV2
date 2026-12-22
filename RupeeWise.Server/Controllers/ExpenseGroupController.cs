@@ -1,10 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RupeeWise.Server.DTO;
 using RupeeWise.Server.Interfaces;
-using RupeeWise.Server.Queries;
 
 namespace RupeeWise.Server.Controllers
 {
+    [Authorize(Policy = "RequireRupeeWise")]
     [ApiController]
     [Route("api/[controller]")]
     public class ExpenseGroupController(IExpenseGroupCommands expenseGroupCommands, IExpenseGroupQueries expenseGroupQueries, ILogger<ExpenseGroupController> logger) : Controller

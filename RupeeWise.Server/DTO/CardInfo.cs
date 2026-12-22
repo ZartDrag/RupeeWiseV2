@@ -9,12 +9,14 @@ namespace RupeeWise.Server.DTO
 
         public CardInfo(CardMaster cardMaster) 
         {
+            Id = cardMaster.Id;
             CardNumber = cardMaster.CardNumber;
             Name = cardMaster.Name;
             Limit = cardMaster.Limit;
             BillingCycle = cardMaster.BillingCycle;
             AvailableLimit = cardMaster.AvailableLimit;
         }
+        public int Id { get; set; }
         [Required]
         public string? CardNumber { get; set; }
 

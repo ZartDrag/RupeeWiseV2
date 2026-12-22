@@ -29,13 +29,13 @@ namespace RupeeWise.Server.Middlewares
             {
                 _logger.LogError(ex, "Database error occurred");
                 await HandleExceptionAsync(context, HttpStatusCode.InternalServerError,
-                    "An error occurred while interacting with the database. Check logs for details.");
+                    "An unexpected error occurred.");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unhandled exception occurred");
                 await HandleExceptionAsync(context, HttpStatusCode.InternalServerError,
-                    $"Unhandled Exception: {ex.Message}");
+                    "An unexpected error occurred.");
             }
         }
 

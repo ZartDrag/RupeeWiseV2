@@ -1,0 +1,51 @@
+body:has(.shell) {
+  display: block;
+  background: #f4f6f8;
+  color: #212529;
+}
+
+#root:has(.shell) {
+  max-width: none;
+  width: 100%;
+  text-align: left;
+}
+
+.shell {
+  min-height: 100vh;
+  background: #f4f6f8;
+  color: #212529;
+}
+
+.shell-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1040;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1rem;
+  background: #1f2933;
+  color: #fff;
+}
+
+.shell-bar a {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.shell-main {
+  padding-top: 48px;
+}
+
+.product-frame {
+  padding: 72px 0 80px;
+}
+
+.shell .navbar.fixed-top {
+  top: 48px;
+}

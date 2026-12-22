@@ -1,9 +1,10 @@
 import { Box, Typography } from "@mui/material";
-import axios from "axios";
 import { useState, useEffect, createContext } from "react";
+import { Link } from "react-router-dom";
 import LineItem from "./LineItem";
 import type { GenericRecordBaseType } from "../utils/models";
 import { callToast } from "./Toaster";
+import { errorMessage, http } from "../api/http";
 
 export type ViewGenericRecordsProps = {
   entity: string;
@@ -12,6 +13,9 @@ export type ViewGenericRecordsProps = {
   deleteUrl: string;
   keyKey: string;
   valueKey: string;
+  deleteQueryKey?: string;
+  addPath?: string;
+  refreshKey?: number;
 };
 
 export const EntityContext = createContext<string>("");
@@ -20,38 +24,32 @@ const ViewGenericRecords = (props: Readonly<ViewGenericRecordsProps>) => {
   const [data, setData] = useState<GenericRecordBaseType[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const getDeleteHandler = (value: string) => {
-    const url = `${props.deleteUrl}?${props.keyKey}=${value}`;
-
-    const call = () => {
-      axios
-        .delete(url)
-        .then(() => {
-          callToast("success", "Record deleted successfully");
-        })
-        .catch((error) => {
-          callToast("error", "Error deleting record: " + error.message);
-        });
-    };
-
-    return call;
+  const deleteRecord = async (value: string) => {
+    const queryKey = props.deleteQueryKey ?? props.keyKey;
+    try {
+      await http.delete(props.deleteUrl, { params: { [queryKey]: value } });
+      callToast("success", "Record deleted successfully");
+      await fetchData();
+    } catch (error) {
+      callToast("error", errorMessage(error));
+    }
   };
 
   const fetchData = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(props.url);
+      const response = await http.get<GenericRecordBaseType[]>(props.url);
       setData(response.data);
     } catch (error) {
-      console.error("Error fetching data:", error);
+      callToast("error", errorMessage(error));
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    void fetchData();
+  }, [props.url, props.refreshKey]);
 
   return (
     <EntityContext.Provider value={props.entity}>
@@ -61,6 +59,11 @@ const ViewGenericRecords = (props: Readonly<ViewGenericRecordsProps>) => {
         </Typography>
         {loading ? (
           <p>Loading...</p>
+        ) : data.length === 0 ? (
+          <p>
+            No {props.entity} records yet.
+            {props.addPath ? <> <Link to={props.addPath}>Add one</Link>.</> : null}
+          </p>
         ) : (
           data.map((item) => (
             <LineItem
@@ -69,8 +72,7 @@ const ViewGenericRecords = (props: Readonly<ViewGenericRecordsProps>) => {
               value={item}
               updateUrl={props.editUrl}
               onDelete={() => {
-                getDeleteHandler((item as any)[props.keyKey])();
-                fetchData();
+                void deleteRecord(String((item as any)[props.keyKey]));
               }}
             />
           ))

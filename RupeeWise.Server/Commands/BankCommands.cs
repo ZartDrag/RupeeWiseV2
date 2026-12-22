@@ -30,7 +30,12 @@ namespace RupeeWise.Server.Commands
             }
         }
 
-        public async Task<double> DepositBankAmountAsync(AccountAmountRequest accountAmountRequest)
+        public Task<double> DepositBankAmountAsync(AccountAmountRequest accountAmountRequest)
+        {
+            return repository.ExecuteInTransactionAsync(() => DepositBankAmountCoreAsync(accountAmountRequest));
+        }
+
+        private async Task<double> DepositBankAmountCoreAsync(AccountAmountRequest accountAmountRequest)
         {
             logger.LogDebug("DepositBankAmountAsync called with {amount} for {AccountNumber}", accountAmountRequest.Amount, accountAmountRequest.AccountNumber);
             BankMaster? bank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == accountAmountRequest.AccountNumber).FirstOrDefaultAsync();
@@ -63,7 +68,12 @@ namespace RupeeWise.Server.Commands
             }
         }
 
-        public async Task<double> WithdrawBankAmountAsync(AccountAmountRequest accountAmountRequest)
+        public Task<double> WithdrawBankAmountAsync(AccountAmountRequest accountAmountRequest)
+        {
+            return repository.ExecuteInTransactionAsync(() => WithdrawBankAmountCoreAsync(accountAmountRequest));
+        }
+
+        private async Task<double> WithdrawBankAmountCoreAsync(AccountAmountRequest accountAmountRequest)
         {
             logger.LogDebug("WithdrawBankAmountAsync called with {amount} for {AccountNumber}", accountAmountRequest.Amount, accountAmountRequest.AccountNumber);
             BankMaster? bank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == accountAmountRequest.AccountNumber).FirstOrDefaultAsync();
@@ -96,7 +106,12 @@ namespace RupeeWise.Server.Commands
             }
         }
 
-        public async Task<Dictionary<string, double>> TransferBankAmountAsync(TransferRequest transferRequest)
+        public Task<Dictionary<string, double>> TransferBankAmountAsync(TransferRequest transferRequest)
+        {
+            return repository.ExecuteInTransactionAsync(() => TransferBankAmountCoreAsync(transferRequest));
+        }
+
+        private async Task<Dictionary<string, double>> TransferBankAmountCoreAsync(TransferRequest transferRequest)
         {
             logger.LogDebug("TransferBankAmount called to transfer {transferAmount} from {fromBankAccount} to {toBankAccount}", transferRequest.Amount, transferRequest.FromBankAccount, transferRequest.ToBankAccount);
             BankMaster? fromBank = await repository.GetTrackedBankMasterQueryable().Where(b => b.AccountNumber == transferRequest.FromBankAccount).FirstOrDefaultAsync();

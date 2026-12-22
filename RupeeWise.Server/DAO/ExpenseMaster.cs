@@ -2,7 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 namespace RupeeWise.Server.DAO
 {
-    public class ExpenseMaster
+    public class ExpenseMaster : IUserOwned
     {
         public ExpenseMaster() { }
         public ExpenseMaster(ExpenseInfo expenseInfo)
@@ -16,6 +16,7 @@ namespace RupeeWise.Server.DAO
             ExpenseGroupId = (int)expenseInfo.ExpenseGroupId!;
         }
         public int Id { get; set; }
+        public Guid UserId { get; set; }
         public string Name { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public DateOnly Date { get; set; }

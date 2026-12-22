@@ -8,10 +8,12 @@ namespace RupeeWise.Server.DTO
         public BankInfo() { }
         public BankInfo(BankMaster bankMaster) 
         {
+            Id = bankMaster.Id;
             AccountNumber = bankMaster.AccountNumber;
             BankName = bankMaster.BankName;
             Balance = bankMaster.Balance;
         }
+        public int Id { get; set; }
         [Required]
         public string? AccountNumber { get; set; }
         [Required]

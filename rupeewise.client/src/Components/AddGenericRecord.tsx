@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
-import axios from "axios";
 import { callToast } from "./Toaster";
+import { errorMessage, http } from "../api/http";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
@@ -22,37 +22,20 @@ const AddUpdateGenericRecord = (props: Readonly<GenericRecordParams>) => {
     register,
     handleSubmit,
     reset,
-    setError,
-    formState: { isSubmitting, errors },
+    formState: { isSubmitting },
   } = useForm<GenericRecordBaseType>({
     defaultValues: props.data,
   });
 
-  const errorToast = (error: unknown) => {
-    if (axios.isAxiosError(error)) {
-      setError("root", {
-        type: "server",
-        message: error.response?.data?.message || "Something went wrong",
-      });
-    } else {
-      setError("root", {
-        type: "unknown",
-        message: "Unexpected error",
-      });
-    }
-  };
-
   const onSubmit = async (data: GenericRecordBaseType) => {
     try {
-      await axios.post(props.url, data);
+      await http.post(props.url, data);
       reset();
       callToast("success", "Details added successfully");
     } catch (error) {
-      errorToast(error);
+      callToast("error", errorMessage(error));
     }
   };
-
-  errors.root && callToast("error", errors.root.message as string);
 
   return (
     <Box

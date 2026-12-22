@@ -6,6 +6,10 @@ namespace RupeeWise.Server.Repository
     public interface IRepository
     {
         Task SaveAsync();
+        Task ExecuteInTransactionAsync(Func<Task> action);
+        Task<T> ExecuteInTransactionAsync<T>(Func<Task<T>> action);
+        Task<bool> HasUserOnboardingAsync();
+        Task InsertUserOnboardingAsync(UserOnboarding onboarding);
 
         //Card
         Task InsertCardInfoAsync(CardMaster cardInfo);

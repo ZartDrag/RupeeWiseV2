@@ -1,13 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RupeeWise.Server.DAO;
 using RupeeWise.Server.DTO;
 using RupeeWise.Server.Interfaces;
-using RupeeWise.Server.Migrations;
 using RupeeWise.Server.Repository;
 
 namespace RupeeWise.Server.Commands
 {
-    public class ExpenseGroupCommands(IRepository repository, IConfiguration configuration) : IExpenseGroupCommands
+    public class ExpenseGroupCommands(IRepository repository, IBootstrapCommands bootstrapCommands) : IExpenseGroupCommands
     {
         public async Task<int> AddUpdateExpenseGroupAsync(ExpenseGroupInfo expenseGroupInfo)
         {
@@ -27,15 +26,10 @@ namespace RupeeWise.Server.Commands
             return expenseGroup.Id;
         }
 
-        public async Task AddDefaultExpenseGroupsAsync()
+        public Task AddDefaultExpenseGroupsAsync()
         {
-            List<string> existingExpenseGroups = await repository.GetExpenseGroupMasterQueryable().Select(e => e.Name.ToLower()).ToListAsync();
-
-            List<ExpenseGroupMaster> newExpenseGroups = configuration.GetSection("ExpenseGroups").Get<List<ExpenseGroupMaster>>()!.Where(e => !existingExpenseGroups.Contains(e.Name!.ToLower())).ToList();
-            await repository.InsertExpenseGroupsInfoAsync(newExpenseGroups);
-            await repository.SaveAsync();
+            return bootstrapCommands.BootstrapAsync();
         }
-
 
         public async Task DeleteExpenseGroupInfoAsync(string expenseGroupName)
         {
