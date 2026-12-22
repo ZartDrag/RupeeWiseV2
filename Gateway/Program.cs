@@ -74,6 +74,7 @@ builder.Services.AddScoped<IIdentityDirectory, KeycloakIdentityDirectory>();
 builder.Services.AddScoped<SessionTokenRefresher>();
 builder.Services.AddScoped<IEntitlementService, EntitlementService>();
 builder.Services.AddScoped<IAuthorizationHandler, RupeeWiseEntitlementHandler>();
+builder.Services.AddScoped<IAuthorizationHandler, PlatformAdminHandler>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -81,7 +82,6 @@ builder.Services.AddSwaggerGen();
 
 var oidcSection = builder.Configuration.GetSection("Authentication:OpenIdConnect");
 var adminOidcSection = builder.Configuration.GetSection("Authentication:AdminOpenIdConnect");
-var platformAdminRole = builder.Configuration["PlatformAdmin:Role"] ?? "platform-admin";
 var absoluteSessionLifetime = TimeSpan.FromHours(10);
 
 builder.Services.AddAuthentication(options =>
@@ -288,11 +288,9 @@ builder.Services.AddAuthorization(options =>
             .RequireAuthenticatedUser()
             .AddRequirements(new RupeeWiseEntitlementRequirement()));
     options.AddPolicy("RequirePlatformAdmin", policy =>
-        policy.AddAuthenticationSchemes(AuthSchemes.AdminCookie)
+        policy.AddAuthenticationSchemes(AuthSchemes.UserCookie)
             .RequireAuthenticatedUser()
-            .RequireAssertion(context =>
-                context.User.IsInRole(platformAdminRole)
-                || context.User.FindAll("roles").Any(claim => claim.Value == platformAdminRole)));
+            .AddRequirements(new PlatformAdminRequirement()));
 });
 
 builder.Services.AddHealthChecks()
@@ -368,7 +366,6 @@ if (rateLimits.TrustForwardedHeaders)
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<CsrfHeaderMiddleware>();
 app.UseAuthentication();
-app.UseMiddleware<AdminPrincipalMiddleware>();
 app.UseMiddleware<RequestLogMiddleware>();
 app.UseRateLimiter();
 app.UseAuthorization();

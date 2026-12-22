@@ -219,6 +219,37 @@ public sealed partial class EntitlementService : IEntitlementService
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<Guid, IReadOnlyList<EntitlementView>>> ListActiveEntitlementsAsync(
+        IReadOnlyCollection<Guid> userIds,
+        CancellationToken cancellationToken)
+    {
+        var ids = userIds.Distinct().ToArray();
+        if (ids.Length == 0)
+        {
+            return new Dictionary<Guid, IReadOnlyList<EntitlementView>>();
+        }
+
+        var rows = await _database.UserProductEntitlements
+            .Where(entitlement => ids.Contains(entitlement.UserId) && entitlement.RevokedAt == null)
+            .OrderBy(entitlement => entitlement.Product.Code)
+            .Select(entitlement => new
+            {
+                entitlement.UserId,
+                entitlement.Product.Code,
+                entitlement.Role,
+                entitlement.GrantedAt
+            })
+            .ToListAsync(cancellationToken);
+
+        return rows
+            .GroupBy(row => row.UserId)
+            .ToDictionary(
+                group => group.Key,
+                group => (IReadOnlyList<EntitlementView>)group
+                    .Select(row => new EntitlementView(row.Code, row.Role, row.GrantedAt))
+                    .ToArray());
+    }
+
     public async Task GrantAsync(
         Guid actorUserId,
         Guid targetUserId,

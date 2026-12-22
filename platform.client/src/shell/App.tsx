@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router-dom";
+import AdminConsole from "../admin/AdminConsole";
 import AccessRequired from "./AccessRequired";
 import Portal from "./Portal";
 import { products } from "./products";
@@ -40,6 +41,14 @@ function GridIcon() {
   );
 }
 
+function ShieldIcon() {
+  return (
+    <svg className="shell-icon is-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+    </svg>
+  );
+}
+
 function ShellBar() {
   const session = useSession();
   const location = useLocation();
@@ -53,6 +62,7 @@ function ShellBar() {
   const entitled = new Set(session.entitlements);
   const known = products.filter((product) => entitled.has(product.code));
   const onPortal = location.pathname === "/";
+  const onAdmin = location.pathname === "/admin";
 
   useEffect(() => {
     setSwitcherOpen(false);
@@ -108,8 +118,8 @@ function ShellBar() {
                 setAccountOpen(false);
               }}
             >
-              <GridIcon />
-              <span>Products</span>
+              {onAdmin ? <ShieldIcon /> : <GridIcon />}
+              <span>{onAdmin ? "Platform Admin" : "Products"}</span>
               <svg className="shell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="m6 9 6 6 6-6" />
               </svg>
@@ -123,8 +133,22 @@ function ShellBar() {
                   aria-current={onPortal ? "page" : undefined}
                 >
                   <GridIcon />
-                  <span>All products</span>
+                  <span>{session.platformAdmin ? "Products Hub" : "All products"}</span>
                 </Link>
+                {session.platformAdmin ? (
+                  <Link
+                    className={onAdmin ? "shell-menu-item shell-menu-row is-current" : "shell-menu-item shell-menu-row"}
+                    to="/admin"
+                    role="menuitem"
+                    aria-current={onAdmin ? "page" : undefined}
+                  >
+                    <span className="shell-menu-copy">
+                      <span className="shell-dot is-admin" aria-hidden="true" />
+                      <span className="shell-menu-title">Platform Admin</span>
+                    </span>
+                    {onAdmin ? <span className="portal-badge is-warn">Active</span> : null}
+                  </Link>
+                ) : null}
                 {known.length > 0 ? <div className="shell-menu-label">Your products</div> : null}
                 {known.map((product) => {
                   const current = location.pathname === product.path || location.pathname.startsWith(`${product.path}/`);
@@ -161,7 +185,9 @@ function ShellBar() {
                 setSwitcherOpen(false);
               }}
             >
-              <span className="shell-realm">BFF · Realm1</span>
+              <span className={session.platformAdmin ? "shell-realm is-admin" : "shell-realm"}>
+                {session.platformAdmin ? "admin · Realm1" : "BFF · Realm1"}
+              </span>
               <svg className="shell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
                 <circle cx="12" cy="7" r="4" />
@@ -195,6 +221,21 @@ function ShellBar() {
   );
 }
 
+function RequirePlatformAdmin({ children }: { children: ReactNode }) {
+  const session = useSession();
+  if (!session.platformAdmin) {
+    return (
+      <div className="portal-status-card">
+        <p className="portal-kicker">Platform admin</p>
+        <h1 className="portal-title">Access Required</h1>
+        <p>This account is not a platform admin.</p>
+        <Link className="portal-open" to="/">Back to products</Link>
+      </div>
+    );
+  }
+  return children;
+}
+
 function RequireProduct({ code, children }: { code: string; children: ReactNode }) {
   const session = useSession();
   if (!session.entitlements.includes(code)) {
@@ -210,6 +251,14 @@ function ShellRoutes() {
       <main className="shell-main">
         <Routes>
           <Route path="/" element={<Portal />} />
+          <Route
+            path="/admin"
+            element={
+              <RequirePlatformAdmin>
+                <AdminConsole />
+              </RequirePlatformAdmin>
+            }
+          />
           <Route
             path="/rupeewise/*"
             element={

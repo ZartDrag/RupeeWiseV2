@@ -151,6 +151,27 @@ public sealed class KeycloakIdentityDirectory : IIdentityDirectory
         return true;
     }
 
+    public async Task<bool> IsPlatformAdminAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var client = await RequireClientAsync(_platformAdmin.ClientId, cancellationToken);
+        var current = await GetAsync<List<KeycloakRole>>(
+            $"users/{userId}/role-mappings/clients/{client.Id}",
+            cancellationToken) ?? [];
+        return current.Any(item => string.Equals(item.Name, _platformAdmin.Role, StringComparison.Ordinal));
+    }
+
+    public async Task<IReadOnlySet<Guid>> ListPlatformAdminIdsAsync(CancellationToken cancellationToken)
+    {
+        var client = await RequireClientAsync(_platformAdmin.ClientId, cancellationToken);
+        var users = await GetAsync<List<KeycloakUser>>(
+            $"clients/{Uri.EscapeDataString(client.Id)}/roles/{Uri.EscapeDataString(_platformAdmin.Role)}/users?max=500",
+            cancellationToken) ?? [];
+        return users
+            .Select(user => Guid.TryParse(user.Id, out var id) ? id : Guid.Empty)
+            .Where(id => id != Guid.Empty)
+            .ToHashSet();
+    }
+
     public async Task SetProductRoleAsync(Guid userId, string keycloakClientId, string role, CancellationToken cancellationToken)
     {
         if (!ProductCatalog.IsProductRole(role))

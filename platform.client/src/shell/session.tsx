@@ -11,6 +11,7 @@ export type Session = {
   name: string | null;
   email: string | null;
   entitlements: string[];
+  platformAdmin: boolean;
 };
 
 const SessionContext = createContext<Session | null>(null);
@@ -46,6 +47,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             name: body.name ?? null,
             email: body.email ?? null,
             entitlements: Array.isArray(body.entitlements) ? body.entitlements : [],
+            platformAdmin: body.platformAdmin === true,
           });
         }
       })

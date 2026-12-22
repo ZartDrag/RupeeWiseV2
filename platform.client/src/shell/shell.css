@@ -19,6 +19,13 @@
   --shadow-popover: 0 12px 28px rgba(28, 25, 23, 0.18);
   --font-sans: "Plus Jakarta Sans", "Segoe UI", sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --warn: #b45309;
+  --warn-bg: #fffbeb;
+  --warn-line: #fde68a;
+  --debit: #c2410c;
+  --debit-bg: #fff7ed;
+  --debit-line: #fed7aa;
   --shell-bar-height: 3.5rem;
 }
 
@@ -143,6 +150,10 @@ body:has(.shell) {
   flex-shrink: 0;
 }
 
+.shell-icon.is-warn {
+  color: #fbbf24;
+}
+
 .shell-menu {
   position: absolute;
   top: calc(100% + 0.5rem);
@@ -256,8 +267,12 @@ body:has(.shell) {
   background: var(--ink-raised);
   border: 1px solid var(--ink-line);
   color: var(--ink-soft);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.625rem;
+}
+
+.shell-realm.is-admin {
+  color: #fbbf24;
 }
 
 .shell-account-name {
@@ -437,6 +452,11 @@ body:has(.shell) {
   flex-shrink: 0;
 }
 
+.portal-card-dot.is-admin,
+.shell-dot.is-admin {
+  background: var(--warn);
+}
+
 .portal-card h2,
 .portal-soon h2 {
   margin: 0;
@@ -465,6 +485,12 @@ body:has(.shell) {
   background: var(--bg-muted);
   border-color: var(--border-subtle);
   color: var(--text-muted);
+}
+
+.portal-badge.is-warn {
+  background: var(--warn-bg);
+  border-color: var(--warn-line);
+  color: var(--warn);
 }
 
 .portal-summary {

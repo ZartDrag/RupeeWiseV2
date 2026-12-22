@@ -6,6 +6,7 @@ using Gateway.Observability;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Gateway.Endpoints;
 
@@ -47,9 +48,16 @@ public static class BffEndpoints
             return Results.Content(html, "text/html");
         }).AllowAnonymous();
 
-        bff.MapGet("/me", async (ClaimsPrincipal user, GatewayDbContext database, CancellationToken cancellationToken) =>
+        bff.MapGet("/me", async (
+            ClaimsPrincipal user,
+            GatewayDbContext database,
+            IIdentityDirectory directory,
+            IOptions<PlatformAdminOptions> options,
+            ILoggerFactory loggerFactory,
+            CancellationToken cancellationToken) =>
         {
             var entitlements = Array.Empty<string>();
+            var platformAdmin = PlatformAdminHandler.HasRoleClaim(user, options.Value.Role);
             if (Guid.TryParse(user.FindFirst("sub")?.Value, out var userId))
             {
                 entitlements = await database.UserProductEntitlements
@@ -59,6 +67,20 @@ public static class BffEndpoints
                     .Select(entitlement => entitlement.Product.Code)
                     .Distinct()
                     .ToArrayAsync(cancellationToken);
+                if (!platformAdmin)
+                {
+                    try
+                    {
+                        platformAdmin = await directory.IsPlatformAdminAsync(userId, cancellationToken);
+                    }
+                    catch (Exception exception)
+                    {
+                        loggerFactory.CreateLogger("Gateway.Bff").LogWarning(
+                            exception,
+                            "Platform admin lookup failed for user {UserId}",
+                            userId);
+                    }
+                }
             }
 
             return Results.Ok(new BffMeResponse(
@@ -66,7 +88,8 @@ public static class BffEndpoints
                 user.FindFirst("preferred_username")?.Value,
                 user.FindFirst("name")?.Value,
                 user.FindFirst("email")?.Value,
-                entitlements));
+                entitlements,
+                platformAdmin));
         }).RequireAuthorization("RequireAuth");
 
         bff.MapPost("/logout", async (HttpContext context) =>
@@ -74,6 +97,7 @@ public static class BffEndpoints
             var properties = new AuthenticationProperties { RedirectUri = "/" };
             await context.SignOutAsync(AuthSchemes.UserOidc, properties);
             await context.SignOutAsync(AuthSchemes.UserCookie);
+            await context.SignOutAsync(AuthSchemes.AdminCookie);
 
             // A browser navigation cannot set X-CSRF, so the shell asks for JSON and then
             // navigates to the same end-session URL the 302 would have used.

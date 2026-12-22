@@ -31,8 +31,6 @@ if (!fs.existsSync(certFilePath) || !fs.existsSync(keyFilePath)) {
     }
 }
 
-const clientRoot = fileURLToPath(new URL('.', import.meta.url));
-
 function shared(requiredVersion: string) {
     return { singleton: true, requiredVersion, eager: true };
 }
@@ -96,12 +94,6 @@ export default defineConfig({
     },
     build: {
         target: 'chrome89',
-        rollupOptions: {
-            input: {
-                main: path.join(clientRoot, 'index.html'),
-                admin: path.join(clientRoot, 'admin.html'),
-            }
-        }
     },
     server: {
         port: 5173,

@@ -32,6 +32,10 @@ public interface IEntitlementService
 
     Task<IReadOnlyList<EntitlementView>> ListEntitlementsAsync(Guid targetUserId, CancellationToken cancellationToken);
 
+    Task<IReadOnlyDictionary<Guid, IReadOnlyList<EntitlementView>>> ListActiveEntitlementsAsync(
+        IReadOnlyCollection<Guid> userIds,
+        CancellationToken cancellationToken);
+
     Task GrantAsync(Guid actorUserId, Guid targetUserId, string productCode, string role, string? reason, CancellationToken cancellationToken);
 
     Task RevokeAsync(Guid actorUserId, Guid targetUserId, string productCode, string? reason, CancellationToken cancellationToken);

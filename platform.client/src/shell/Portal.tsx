@@ -58,6 +58,29 @@ export default function Portal() {
           </article>
         ))}
 
+        {session.platformAdmin ? (
+          <article className="portal-card">
+            <div>
+              <div className="portal-card-top">
+                <div className="portal-card-name">
+                  <span className="portal-card-dot is-admin" aria-hidden="true" />
+                  <h2>Admin portal</h2>
+                </div>
+                <span className="portal-badge is-warn">Platform admin</span>
+              </div>
+              <p className="portal-summary">
+                Users, products, entitlements, and the authorization audit.
+              </p>
+            </div>
+            <div className="portal-card-foot">
+              <Link className="portal-open" to="/admin">
+                Open
+              </Link>
+              <code className="portal-path">/admin</code>
+            </div>
+          </article>
+        ) : null}
+
         {unknown.map((code) => (
           <article className="portal-card" key={code}>
             <div>
