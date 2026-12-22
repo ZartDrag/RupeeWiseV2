@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import "./index.css";
 import "./App.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { clearAccessDenied, errorMessage, http, isAccessDenied, subscribeAccessDenied } from "./api/http";
@@ -7,7 +8,7 @@ import Router from "./Components/Router";
 import Footer from "./Components/Footer";
 import Toaster from "./Components/Toaster";
 import { callToast } from "./Components/Toaster";
-import AccessRequired from "../../platform.client/src/shell/AccessRequired";
+import AccessRequired from "./AccessRequired";
 
 let bootstrapStarted = false;
 

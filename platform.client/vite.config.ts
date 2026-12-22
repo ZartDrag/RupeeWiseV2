@@ -1,5 +1,6 @@
 import { fileURLToPath, URL } from 'node:url';
 
+import { federation } from '@module-federation/vite';
 import { defineConfig, type Plugin } from 'vite';
 import plugin from '@vitejs/plugin-react';
 import fs from 'fs';
@@ -30,8 +31,11 @@ if (!fs.existsSync(certFilePath) || !fs.existsSync(keyFilePath)) {
     }
 }
 
-const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const clientRoot = fileURLToPath(new URL('.', import.meta.url));
+
+function shared(requiredVersion: string) {
+    return { singleton: true, requiredVersion, eager: true };
+}
 
 // Runs before any React component module. The HTML preamble is missing when this
 // page is not served by Vite's index transform, and the refresh check in each
@@ -60,17 +64,38 @@ function devRefreshPreamble(): Plugin {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-    plugins: [devRefreshPreamble(), plugin()],
+    plugins: [
+        devRefreshPreamble(),
+        ...federation({
+            name: 'platform',
+            dts: false,
+            hostInitInjectLocation: 'entry',
+            dev: { remoteHmr: true },
+            remotes: {
+                rupeewise: {
+                    type: 'module',
+                    name: 'rupeewise',
+                    entry: 'https://localhost:7006/remotes/rupeewise/remoteEntry.js',
+                },
+            },
+            shared: {
+                react: shared('^19.3.1'),
+                'react-dom': shared('^19.3.1'),
+                'react/jsx-runtime': shared('^19.3.1'),
+                'react/jsx-dev-runtime': shared('^19.3.1'),
+                'react-router': shared('^7.18.8'),
+                'react-router-dom': shared('^7.18.8'),
+            },
+        }),
+        plugin(),
+    ],
     resolve: {
-        dedupe: ['react', 'react-dom', 'react-router-dom'],
         alias: {
             '@': fileURLToPath(new URL('./src', import.meta.url)),
-            react: path.join(clientRoot, 'node_modules/react'),
-            'react-dom': path.join(clientRoot, 'node_modules/react-dom'),
-            'react-router-dom': path.join(clientRoot, 'node_modules/react-router-dom'),
         }
     },
     build: {
+        target: 'chrome89',
         rollupOptions: {
             input: {
                 main: path.join(clientRoot, 'index.html'),
@@ -82,9 +107,6 @@ export default defineConfig({
         port: 5173,
         strictPort: true,
         origin: "https://localhost:7006",
-        fs: {
-            allow: [repoRoot]
-        },
         hmr: {
             protocol: "wss",
             host: "localhost",

@@ -1,5 +1,9 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { loginRedirect } from "../../../rupeewise.client/src/api/http";
+
+function loginRedirect() {
+  const returnUrl = window.location.pathname + window.location.search;
+  window.location.assign("/bff/login?returnUrl=" + encodeURIComponent(returnUrl));
+}
 
 export type Session = {
   userId: string | null;

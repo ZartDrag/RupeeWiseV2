@@ -9,6 +9,7 @@ namespace Gateway.Yarp;
 public sealed class ShellDevForwarderClient : IDisposable
 {
     public const string Destination = "https://localhost:5173/";
+    public const string RemoteDestination = "https://localhost:5174/";
 
     public ShellDevForwarderClient()
     {
@@ -47,11 +48,29 @@ public sealed class ShellDevTransformer : HttpTransformer
     }
 }
 
+public sealed class RemoteDevTransformer : HttpTransformer
+{
+    public override async ValueTask TransformRequestAsync(
+        HttpContext httpContext,
+        HttpRequestMessage proxyRequest,
+        string destinationPrefix,
+        CancellationToken cancellationToken)
+    {
+        await base.TransformRequestAsync(httpContext, proxyRequest, destinationPrefix, cancellationToken);
+        proxyRequest.Headers.Host = "localhost:5174";
+    }
+}
+
 public static class ShellDevProxy
 {
     public static string ShellDist(IWebHostEnvironment environment)
     {
         return Path.GetFullPath(Path.Combine(environment.ContentRootPath, "..", "platform.client", "dist"));
+    }
+
+    public static string RemoteDist(IWebHostEnvironment environment)
+    {
+        return Path.GetFullPath(Path.Combine(environment.ContentRootPath, "..", "rupeewise.client", "dist"));
     }
 
     private static async Task<bool> ServeWebRootFile(HttpContext context, string webRoot, PathString path)
@@ -88,6 +107,16 @@ public static class ShellDevProxy
     {
         if (app.Environment.IsDevelopment())
         {
+            app.Map("/remotes/rupeewise/{**path}", async (HttpContext context, IHttpForwarder forwarder, ShellDevForwarderClient client) =>
+            {
+                await forwarder.SendAsync(
+                    context,
+                    ShellDevForwarderClient.RemoteDestination,
+                    client.Invoker,
+                    new ForwarderRequestConfig(),
+                    new RemoteDevTransformer());
+            }).AllowAnonymous();
+
             // MapFallback uses the nonfile constraint, so main.tsx and other Vite files never reach the dev server.
             var proxy = app.Map("/{**path}", async (HttpContext context, IHttpForwarder forwarder, ShellDevForwarderClient client) =>
             {
@@ -138,6 +167,7 @@ public static class ShellDevProxy
             return;
         }
 
+        app.Map("/remotes/rupeewise/{**path}", () => Results.NotFound()).AllowAnonymous();
         app.MapFallbackToFile("index.html", new StaticFileOptions
         {
             FileProvider = new PhysicalFileProvider(dist)

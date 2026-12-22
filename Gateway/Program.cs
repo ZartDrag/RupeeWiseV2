@@ -340,6 +340,16 @@ if (!app.Environment.IsDevelopment())
             FileProvider = new PhysicalFileProvider(shellDist)
         });
     }
+
+    var remoteDist = ShellDevProxy.RemoteDist(app.Environment);
+    if (Directory.Exists(remoteDist))
+    {
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = new PhysicalFileProvider(remoteDist),
+            RequestPath = "/remotes/rupeewise"
+        });
+    }
 }
 
 app.UseStaticFiles();

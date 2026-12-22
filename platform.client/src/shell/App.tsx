@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router-dom";
 import AccessRequired from "./AccessRequired";
 import Portal from "./Portal";
@@ -6,7 +6,28 @@ import { products } from "./products";
 import { SessionProvider, signOut, useSession } from "./session";
 import "./shell.css";
 
-const RupeeWiseApp = lazy(() => import("../../../rupeewise.client/src/App"));
+const RupeeWiseApp = lazy(() => import("rupeewise/App"));
+
+class RemoteErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (this.state.failed) {
+      return (
+        <div className="portal-status-card">
+          <p className="portal-kicker">Product</p>
+          <h1 className="portal-title">RupeeWise did not load</h1>
+          <p>Refresh the page. The product server must be running.</p>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function GridIcon() {
   return (
@@ -193,9 +214,11 @@ function ShellRoutes() {
             path="/rupeewise/*"
             element={
               <RequireProduct code={products[0].code}>
-                <Suspense fallback={<p className="portal-status">Loading RupeeWise…</p>}>
-                  <RupeeWiseApp />
-                </Suspense>
+                <RemoteErrorBoundary>
+                  <Suspense fallback={<p className="portal-status">Loading RupeeWise…</p>}>
+                    <RupeeWiseApp />
+                  </Suspense>
+                </RemoteErrorBoundary>
               </RequireProduct>
             }
           />

@@ -1,17 +1,17 @@
 # Local setup
 
-This is the Keycloak login path for a development machine. It uses Rancher Desktop for the Keycloak container, then three processes: the expense API, the Gateway, and the Vite dev server for the shell.
+This is the Keycloak login path for a development machine. It uses Rancher Desktop for the Keycloak container, then four processes: the expense API, the Gateway, the Vite dev server for the shell, and the Vite dev server for the RupeeWise product.
 
 The Gateway is the backend-for-frontend. The browser talks only to the Gateway. Keycloak tokens stay on the server, and the browser receives an opaque `__Host-rw.session` cookie.
 
-Open the app at [https://localhost:7006/](https://localhost:7006/). In Development the Gateway forwards the shell to Vite on `https://localhost:5173` and proxies `/api/rupeewise` to the expense API. Use port 7006 in the browser. `/admin` is a separate sign-in, and the shell does not link to it.
+Open the app at [https://localhost:7006/](https://localhost:7006/). In Development the Gateway forwards the shell to Vite on `https://localhost:5173`, forwards `/remotes/rupeewise/` to the product Vite on `https://localhost:5174`, and proxies `/api/rupeewise` to the expense API. Use port 7006 in the browser. `/admin` is a separate sign-in, and the shell does not link to it.
 
 Postgres is required. The Gateway uses `GatewayDb` for sessions, the product catalog, entitlements, and the audit log. The expense API uses `RupeeWiseDb`. **Get payment methods** does not read the expense database. Connection strings stay in each project's `appsettings.json`.
 
 ## Prerequisites
 
 - .NET 8 SDK
-- Node.js and npm, for `platform.client`
+- Node.js and npm, for `platform.client` and `rupeewise.client`
 - Rancher Desktop, with the container engine set to **dockerd** (Moby)
 - PostgreSQL on `localhost:5432`, with databases `GatewayDb` and `RupeeWiseDb`
 
@@ -107,7 +107,7 @@ The browser calls the Gateway at `https://localhost:7006`. Trust the .NET develo
 dotnet dev-certs https --trust
 ```
 
-Restart the browser after trusting it. The first Vite start also exports that certificate for `https://localhost:5173`.
+Restart the browser after trusting it. The first start of each Vite server also exports a certificate, `platform.client` for `https://localhost:5173` and `rupeewise.client` for `https://localhost:5174`.
 
 ## 5. Apply the database migrations
 
@@ -122,9 +122,9 @@ The first command creates the Gateway tables in `GatewayDb`. The second creates 
 
 The user-isolation migration deletes existing expense, payment, and group rows in `RupeeWiseDb` the first time it is applied. Later updates do not delete those rows. `GatewayDb` audit rows are append-only. Leave them in place.
 
-## 6. Run the three processes
+## 6. Run the four processes
 
-Start Keycloak first, then these three. Each one stays running in its own terminal. Use the repository root for the `dotnet` commands.
+Start Keycloak first, then these four. Each one stays running in its own terminal. Use the repository root for the `dotnet` commands.
 
 Use the launch profiles below. `--no-launch-profile` ignores the URLs in `launchSettings.json`, and the process then listens on `http://localhost:5000` unless `ASPNETCORE_URLS` is set.
 
@@ -150,9 +150,9 @@ dotnet run --project .\Gateway\Gateway.csproj --launch-profile https
 
 This listens on `https://localhost:7006` and `http://localhost:5064`. The profile opens Swagger. The app is still [https://localhost:7006/](https://localhost:7006/). A signed-in call to `/api/rupeewise/...` is authenticated with the session cookie, then forwarded to `https://localhost:7105/api/...` with a bearer token.
 
-### Shell (Vite)
+### Shell and product (Vite)
 
-Run this from `platform.client`. That project is the shared shell. `rupeewise.client` is the RupeeWise product source, and the shell loads it. The repository root `package.json` has no `dev` script.
+`platform.client` is the shared shell. `rupeewise.client` is the RupeeWise product, built and served on its own. The shell loads it at runtime from `/remotes/rupeewise/remoteEntry.js`. The repository root `package.json` has no `dev` script. Leave ports 5173 and 5174 out of the browser.
 
 ```powershell
 cd .\platform.client
@@ -160,11 +160,17 @@ npm ci
 npm run dev
 ```
 
-`npm ci` is only needed the first time, and again after dependencies change. Vite listens on `https://localhost:5173`. Leave that address out of the browser. The Gateway forwards page requests to it, and the hot-reload socket uses port 7006. `GET /admin` still requires a platform admin and serves `platform.client/admin.html` through this same dev server.
+```powershell
+cd .\rupeewise.client
+npm ci
+npm run dev
+```
+
+`npm ci` is only needed the first time in each project, and again after that project's dependencies change. The shell listens on `https://localhost:5173`. The product listens on `https://localhost:5174`. The Gateway forwards page requests to the shell and `/remotes/rupeewise/` to the product. Both hot-reload sockets use port 7006. `GET /admin` still requires a platform admin and serves `platform.client/admin.html` through the shell dev server.
 
 ## 7. Check the login
 
-Vite must be running before you open the shell.
+Both Vite servers must be running before you open the shell.
 
 1. Open [https://localhost:7006/](https://localhost:7006/). A missing session redirects to [https://localhost:7006/bff/login](https://localhost:7006/bff/login) and then the **Realm1** sign-in screen.
 2. Sign in as the user you created. Do not use `admin`.
@@ -207,7 +213,7 @@ A successful payment-methods call shows:
 | `/admin` returns 403 | The signed-in account does not have the `gateway-admin` client role `platform-admin`. The response body is empty. Assign that role in the Keycloak console. |
 | `POST /bff/logout` returns 403 | The request is missing `X-CSRF: 1`. |
 | Sign-in returns 429 | Login is limited to 10 requests per 60 seconds for the same address. Wait for `Retry-After`. The other limits are in [runbook.md](runbook.md). |
-| The shell is blank, or `npm run dev` is missing | Run `npm run dev` from `platform.client`. `rupeewise.client` is the product source and does not start the shell. The repository root has no `dev` script. |
+| The shell is blank, or `npm run dev` is missing | Run `npm run dev` from `platform.client` and from `rupeewise.client`. The shell does not compile the product. The repository root has no `dev` script. |
 | The process listens on port 5000 | The launch profile was skipped. Start the host again with the `https` profile in step 6. |
 | The Gateway returns 502, or the browser is sent to port 7105 | `RupeeWise.Server` is not listening on `https://localhost:7105`. Start it with the `https` profile. |
 | `GET /ready` returns 503 | A dependency in that host's readiness check failed, or Keycloak discovery took longer than 2 seconds. Retry once while Keycloak, Postgres, and the expense API are up. `GET /health` can still be 200. The body is the text `Unhealthy`. |
