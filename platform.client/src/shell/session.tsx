@@ -1,5 +1,9 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { loginRedirect } from "../api/http";
+
+function loginRedirect() {
+  const returnUrl = window.location.pathname + window.location.search;
+  window.location.assign("/bff/login?returnUrl=" + encodeURIComponent(returnUrl));
+}
 
 export type Session = {
   userId: string | null;
@@ -7,6 +11,7 @@ export type Session = {
   name: string | null;
   email: string | null;
   entitlements: string[];
+  platformAdmin: boolean;
 };
 
 const SessionContext = createContext<Session | null>(null);
@@ -42,6 +47,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             name: body.name ?? null,
             email: body.email ?? null,
             entitlements: Array.isArray(body.entitlements) ? body.entitlements : [],
+            platformAdmin: body.platformAdmin === true,
           });
         }
       })
@@ -58,10 +64,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   if (failed) {
     return (
       <div className="shell">
-        <main className="shell-main container py-5">
-          <h1>Account unavailable</h1>
-          <p>The sign-in service did not return an account.</p>
-          <a href="/bff/login?returnUrl=%2F">Sign in</a>
+        <main className="shell-main">
+          <div className="portal-status-card">
+            <h1 className="portal-title">Account unavailable</h1>
+            <p>The sign-in service did not return an account.</p>
+            <a className="portal-open" href="/bff/login?returnUrl=%2F">Sign in</a>
+          </div>
         </main>
       </div>
     );
@@ -70,8 +78,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   if (!session) {
     return (
       <div className="shell">
-        <main className="shell-main container py-5">
-          <p>Loading your account…</p>
+        <main className="shell-main">
+          <p className="portal-status">Loading your account…</p>
         </main>
       </div>
     );

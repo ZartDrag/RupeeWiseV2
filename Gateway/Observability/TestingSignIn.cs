@@ -23,8 +23,8 @@ public static class TestingSignIn
                     new Claim("roles", "platform-admin"),
                     new Claim(ClaimTypes.Role, "platform-admin")
                 ],
-                AuthSchemes.AdminCookie);
-            await context.SignInAsync(AuthSchemes.AdminCookie, new ClaimsPrincipal(identity));
+                AuthSchemes.UserCookie);
+            await context.SignInAsync(AuthSchemes.UserCookie, new ClaimsPrincipal(identity));
             return Results.NoContent();
         }).AllowAnonymous();
 

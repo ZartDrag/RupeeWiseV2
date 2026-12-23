@@ -5,4 +5,5 @@ public sealed record BffMeResponse(
     string? Username,
     string? Name,
     string? Email,
-    string[] Entitlements);
+    string[] Entitlements,
+    bool PlatformAdmin);

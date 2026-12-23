@@ -1,5 +1,6 @@
 import { fileURLToPath, URL } from 'node:url';
 
+import { federation } from '@module-federation/vite';
 import { defineConfig, type Plugin } from 'vite';
 import plugin from '@vitejs/plugin-react';
 import fs from 'fs';
@@ -55,16 +56,45 @@ function devRefreshPreamble(): Plugin {
     };
 }
 
+function shared(requiredVersion: string) {
+    return { singleton: true, requiredVersion };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
-    plugins: [devRefreshPreamble(), plugin()],
+    base: '/remotes/rupeewise/',
+    plugins: [
+        devRefreshPreamble(),
+        ...federation({
+            name: 'rupeewise',
+            filename: 'remoteEntry.js',
+            dts: false,
+            bundleAllCSS: true,
+            disableRemote: true,
+            exposes: {
+                './App': './src/App.tsx',
+            },
+            shared: {
+                react: shared('^19.3.1'),
+                'react-dom': shared('^19.3.1'),
+                'react/jsx-runtime': shared('^19.3.1'),
+                'react/jsx-dev-runtime': shared('^19.3.1'),
+                'react-router': shared('^7.18.8'),
+                'react-router-dom': shared('^7.18.8'),
+            },
+        }),
+        plugin(),
+    ],
     resolve: {
         alias: {
             '@': fileURLToPath(new URL('./src', import.meta.url))
         }
     },
+    build: {
+        target: 'chrome89',
+    },
     server: {
-        port: 5173,
+        port: 5174,
         strictPort: true,
         origin: "https://localhost:7006",
         hmr: {

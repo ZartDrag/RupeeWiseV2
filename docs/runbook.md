@@ -34,14 +34,14 @@ The Gateway forwards `X-Correlation-ID` and W3C `traceparent` / `tracestate` on 
 
 ## Grant and revoke `rupeewise`
 
-1. Sign in at `/admin/login` with an account that has the `gateway-admin` client role `platform-admin`. That session is `__Host-rw.admin`, not the product cookie.
+1. Sign in at `/bff/login` with an account that has the `gateway-admin` client role `platform-admin`. Open the Admin portal on the products hub, or go to `/admin`. The session is `__Host-rw.session`.
 2. Select the user. In Entitlements, set the user id, product `rupeewise`, and role `user` or `admin`. Grant, or Revoke.
-3. The user signs in again (or waits for the session refresh). `GET /bff/me` lists `rupeewise` only after both of these are true: a Gateway entitlement row, and the Keycloak client role `rupeewise_roles` on the access token.
+3. The user signs in again (or waits for the session refresh). `GET /bff/me` lists `rupeewise` only after both of these are true: a Gateway entitlement row, and the Keycloak client role `rupeewise_roles` on the access token. `platformAdmin` is separate from that list.
 4. The Audit section shows the row. The action is `Grant` or `Revoke`. It includes the actor, the target user, the product, the previous state, and the new state.
 
 The same row is in GatewayDb table `AuditLog` (`Action`, `ActorUserId`, `TargetUserId`, `ProductCode`, `PreviousState`, `NewState`, `Reason`, `Detail`). The table is append-only. Updates and deletes are rejected. Do not delete audit rows to tidy a check.
 
-`/admin` stays a separate page. A product session cannot call `/api/admin`.
+`/api/admin` accepts that same product session only when the account has `platform-admin`. Any other product session receives 403.
 
 ## Token refresh fails
 
@@ -65,7 +65,7 @@ The body is `{"error":"Too many requests.","status":429}` and the response inclu
 | --- | --- | --- |
 | Auth | `GET /bff/login`, `GET /admin/login` | 10 per 60s per address |
 | Logout | `POST /bff/logout`, `POST /api/admin/logout` | 30 per 60s |
-| Admin | `/api/admin/**`, `GET /admin` | 60 per 60s per admin id |
+| Admin | `/api/admin/**` | 60 per 60s per signed-in user id |
 | Product writes | `POST` / `PUT` / `PATCH` / `DELETE` under `/api/rupeewise/**` and the same methods on the expense API | 120 per 60s per user id |
 
 Reads, health, ready, metrics, OIDC callbacks, and signed-in pages are not limited. A missing `X-CSRF: 1` on a state-changing `/api` or `/bff` call is 403 and is not counted. Gateway and expense API counters are separate.

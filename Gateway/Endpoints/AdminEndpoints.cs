@@ -7,20 +7,23 @@ using Gateway.Observability;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.RateLimiting;
 using Serilog.Context;
-
 namespace Gateway.Endpoints;
 
 public static class AdminEndpoints
 {
     public static void MapAdmin(this WebApplication app)
     {
-        app.MapGet("/admin/login", (string? returnUrl, HttpContext context) =>
+        app.MapGet("/admin/login", (string? returnUrl) =>
         {
-            var properties = new AuthenticationProperties
+            var target = LocalReturnUrl.Normalize(returnUrl);
+            if (!target.StartsWith("/admin", StringComparison.Ordinal)
+                || target.StartsWith("/admin/login", StringComparison.Ordinal)
+                || target.StartsWith("/admin/signed-in", StringComparison.Ordinal))
             {
-                RedirectUri = LocalReturnUrl.NormalizeAdmin(returnUrl)
-            };
-            return Results.Challenge(properties, [AuthSchemes.AdminOidc]);
+                target = "/admin";
+            }
+
+            return Results.Redirect("/bff/login?returnUrl=" + Uri.EscapeDataString(target));
         }).AllowAnonymous().RequireRateLimiting(RateLimitPolicies.Auth);
 
         app.MapGet("/admin/signed-in", (string? returnUrl) =>
@@ -45,12 +48,6 @@ public static class AdminEndpoints
                 """;
             return Results.Content(html, "text/html");
         }).AllowAnonymous();
-
-        app.MapGet("/admin", (IWebHostEnvironment environment) =>
-        {
-            var path = Path.Combine(environment.ContentRootPath, "AdminUi", "index.html");
-            return Results.File(path, "text/html");
-        }).RequireAuthorization("RequirePlatformAdmin").RequireRateLimiting(RateLimitPolicies.Admin);
 
         var admin = app.MapGroup("/api/admin")
             .RequireAuthorization("RequirePlatformAdmin")
@@ -78,10 +75,29 @@ public static class AdminEndpoints
             name = user.FindFirst("name")?.Value
         }));
 
-        admin.MapGet("/users", async (string? search, IIdentityDirectory directory, CancellationToken cancellationToken) =>
+        admin.MapGet("/users", async (
+            string? search,
+            IIdentityDirectory directory,
+            IEntitlementService entitlements,
+            CancellationToken cancellationToken) =>
         {
             var users = await directory.SearchUsersAsync(search, cancellationToken);
-            return Results.Ok(users);
+            var adminIds = await directory.ListPlatformAdminIdsAsync(cancellationToken);
+            var active = await entitlements.ListActiveEntitlementsAsync(
+                users.Select(user => user.Id).ToArray(),
+                cancellationToken);
+            var listed = users.Select(user => new AdminUserListItem(
+                user.Id,
+                user.Username,
+                user.Email,
+                user.FirstName,
+                user.LastName,
+                user.Enabled,
+                adminIds.Contains(user.Id),
+                active.TryGetValue(user.Id, out var rows)
+                    ? rows.Select(row => new EntitlementChip(row.ProductCode, row.Role)).ToArray()
+                    : [])).ToArray();
+            return Results.Ok(listed);
         });
 
         admin.MapPost("/users", async (CreateUserBody body, ClaimsPrincipal user, IEntitlementService entitlements, CancellationToken cancellationToken) =>
@@ -189,6 +205,18 @@ public static class AdminEndpoints
 
         return actor;
     }
+
+    private sealed record EntitlementChip(string ProductCode, string Role);
+
+    private sealed record AdminUserListItem(
+        Guid Id,
+        string Username,
+        string? Email,
+        string? FirstName,
+        string? LastName,
+        bool Enabled,
+        bool IsPlatformAdmin,
+        IReadOnlyList<EntitlementChip> Entitlements);
 
     private sealed record CreateUserBody(string Username, string? Email, string? FirstName, string? LastName, string Password, string? Reason);
     private sealed record EnabledBody(bool Enabled, string? Reason);

@@ -25,6 +25,10 @@ public interface IIdentityDirectory
 
     Task<bool> SetPlatformAdminAsync(Guid userId, bool enabled, CancellationToken cancellationToken);
 
+    Task<bool> IsPlatformAdminAsync(Guid userId, CancellationToken cancellationToken);
+
+    Task<IReadOnlySet<Guid>> ListPlatformAdminIdsAsync(CancellationToken cancellationToken);
+
     Task SetProductRoleAsync(Guid userId, string keycloakClientId, string role, CancellationToken cancellationToken);
 
     Task RemoveProductRolesAsync(Guid userId, string keycloakClientId, CancellationToken cancellationToken);
